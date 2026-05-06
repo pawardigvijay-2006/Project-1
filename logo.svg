@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130" width="120" height="130">
+
+  <!-- Washing machine body -->
+  <rect x="18" y="8" width="84" height="90" rx="10" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2"/>
+  <!-- Top bar -->
+  <rect x="18" y="8" width="84" height="22" rx="8" fill="#1d4ed8" stroke="#3b82f6" stroke-width="2"/>
+  <!-- Dial circle -->
+  <circle cx="88" cy="19" r="6" fill="none" stroke="white" stroke-width="2"/>
+  <!-- Dash lines top -->
+  <line x1="28" y1="19" x2="72" y2="19" stroke="white" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Door outer ring -->
+  <circle cx="60" cy="66" r="28" fill="none" stroke="white" stroke-width="2.5"/>
+  <!-- Door inner -->
+  <circle cx="60" cy="66" r="21" fill="#0f172a" stroke="#60a5fa" stroke-width="1.5"/>
+
+  <!-- Clothes inside drum -->
+  <ellipse cx="54" cy="70" rx="11" ry="7" fill="#3b82f6" opacity="0.95"/>
+  <ellipse cx="68" cy="64" rx="9" ry="6" fill="#60a5fa" opacity="0.9"/>
+  <ellipse cx="60" cy="76" rx="8" ry="5" fill="#2563eb" opacity="0.9"/>
+
+  <!-- Foam bubbles at bottom -->
+  <ellipse cx="24" cy="112" rx="18" ry="11" fill="#3b82f6" opacity="0.7"/>
+  <ellipse cx="48" cy="118" rx="22" ry="13" fill="#60a5fa" opacity="0.65"/>
+  <ellipse cx="74" cy="119" rx="22" ry="13" fill="#3b82f6" opacity="0.65"/>
+  <ellipse cx="98" cy="112" rx="18" ry="11" fill="#60a5fa" opacity="0.6"/>
+  <!-- Second layer -->
+  <ellipse cx="36" cy="116" rx="16" ry="9" fill="#93c5fd" opacity="0.45"/>
+  <ellipse cx="86" cy="116" rx="16" ry="9" fill="#93c5fd" opacity="0.4"/>
+
+</svg>

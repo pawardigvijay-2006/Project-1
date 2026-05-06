@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Pickup - LaundryPro Pune</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.steps-bar{display:flex;align-items:center;justify-content:center;margin-bottom:40px;max-width:500px;margin-left:auto;margin-right:auto;}
+.step-dot{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;position:relative;}
+.step-dot:not(:last-child)::after{content:'';position:absolute;top:18px;left:calc(50% + 18px);right:calc(-50% + 18px);height:2px;background:var(--gray-200);z-index:0;}
+.step-dot.done:not(:last-child)::after{background:var(--blue-500);}
+.step-num{width:36px;height:36px;border-radius:50%;border:2px solid var(--gray-200);background:white;display:flex;align-items:center;justify-content:center;font-size:0.82rem;font-weight:700;color:var(--gray-400);position:relative;z-index:1;transition:all 0.3s;}
+.step-dot.active .step-num{border-color:var(--blue-600);background:var(--blue-600);color:white;}
+.step-dot.done .step-num{border-color:var(--blue-500);background:var(--blue-500);color:white;}
+.step-lbl{font-size:0.7rem;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.4px;text-align:center;}
+.step-dot.active .step-lbl,.step-dot.done .step-lbl{color:var(--blue-600);}
+.step-panel{display:none;animation:fadeUp 0.3s ease both;}
+.step-panel.active{display:block;}
+.svc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;}
+.svc-tab{padding:8px 16px;border-radius:50px;border:2px solid var(--gray-200);background:white;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.8rem;font-weight:700;color:var(--gray-600);cursor:pointer;transition:all 0.2s;}
+.svc-tab:hover{border-color:var(--blue-300);color:var(--blue-600);}
+.svc-tab.active{border-color:var(--blue-600);background:var(--blue-600);color:white;}
+.items-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;}
+@media(max-width:500px){.items-grid{grid-template-columns:1fr;}}
+.item-card{background:white;border:2px solid var(--blue-100);border-radius:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:all 0.2s;}
+.item-card.has-qty{border-color:var(--blue-500);background:var(--blue-50);}
+.item-info{flex:1;min-width:0;}
+.item-name{font-size:0.86rem;font-weight:700;color:var(--gray-900);}
+.item-price{font-size:0.74rem;color:var(--blue-600);font-weight:600;margin-top:2px;}
+.qty-ctrl{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.qty-btn{width:28px;height:28px;border-radius:50%;border:2px solid var(--blue-200);background:white;font-size:1rem;font-weight:700;color:var(--blue-600);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;padding:0;line-height:1;}
+.qty-btn:hover{background:var(--blue-600);color:white;border-color:var(--blue-600);}
+.qty-num{font-size:0.92rem;font-weight:800;color:var(--gray-900);min-width:18px;text-align:center;}
+.bill-strip{position:sticky;bottom:0;background:white;border-top:2px solid var(--blue-100);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 -4px 20px rgba(37,99,235,0.1);border-radius:16px 16px 0 0;flex-wrap:wrap;margin:0 -5%;}
+.bs-left{display:flex;flex-direction:column;}
+.bs-lbl{font-size:0.72rem;color:var(--gray-500);font-weight:600;text-transform:uppercase;letter-spacing:0.4px;}
+.bs-total{font-size:1.4rem;font-weight:800;color:var(--gray-900);line-height:1;}
+.bs-count{font-size:0.72rem;color:var(--gray-400);}
+.next-btn{padding:12px 26px;background:var(--blue-600);color:white;border:none;border-radius:50px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.next-btn:hover{background:var(--blue-700);transform:translateY(-1px);}
+.next-btn:disabled{opacity:0.45;cursor:not-allowed;transform:none;}
+.min-warn{font-size:0.72rem;color:#dc2626;font-weight:700;}
+.bill-card{background:white;border-radius:var(--radius-lg);border:1px solid var(--blue-100);overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:24px;}
+.bill-hdr{background:linear-gradient(135deg,#0f2d6b,#0d7377);padding:18px 22px;color:white;}
+.bill-hdr h3{font-size:1rem;font-weight:800;margin-bottom:3px;}
+.bill-hdr p{font-size:0.78rem;opacity:0.7;}
+.bill-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--gray-100);font-size:0.875rem;}
+.bill-row:last-child{border-bottom:none;}
+.bill-row .rname{color:var(--gray-700);}
+.bill-row .rqty{color:var(--gray-400);font-size:0.76rem;margin-left:5px;}
+.bill-row .rprice{font-weight:700;color:var(--gray-900);}
+.bill-rows-wrap{padding:0 22px;}
+.bill-ftr{background:var(--blue-50);padding:15px 22px;display:flex;justify-content:space-between;align-items:center;}
+.bill-ftr .flabel{font-size:0.85rem;font-weight:700;color:var(--blue-700);}
+.bill-ftr .ftotal{font-size:1.5rem;font-weight:800;color:var(--blue-700);font-family:'Playfair Display',serif;}
+.del-note{font-size:0.74rem;color:var(--blue-500);margin-top:4px;}
+.pay-methods{display:flex;flex-direction:column;gap:10px;margin-bottom:22px;}
+.pay-opt{border:2px solid var(--blue-100);border-radius:14px;padding:16px 18px;cursor:pointer;transition:all 0.2s;background:white;display:flex;align-items:center;gap:14px;}
+.pay-opt:hover{border-color:var(--blue-300);}
+.pay-opt.sel{border-color:var(--blue-600);background:var(--blue-50);}
+.pay-radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--blue-300);background:white;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.pay-opt.sel .pay-radio{border-color:var(--blue-600);background:var(--blue-600);}
+.pay-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:white;}
+.pay-icon{font-size:1.7rem;flex-shrink:0;}
+.pay-info h4{font-size:0.88rem;font-weight:700;color:var(--gray-900);margin-bottom:2px;}
+.pay-info p{font-size:0.76rem;color:var(--gray-500);}
+.upi-box{background:var(--blue-50);border:1px solid var(--blue-200);border-radius:12px;padding:16px;margin-bottom:20px;display:none;}
+.upi-box.show{display:block;}
+.upi-id-row{font-size:1.05rem;font-weight:800;color:var(--blue-700);letter-spacing:1px;margin:8px 0;display:flex;align-items:center;gap:10px;}
+.copy-btn{padding:4px 12px;background:var(--blue-600);color:white;border:none;border-radius:50px;font-size:0.72rem;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+.upi-steps{font-size:0.8rem;color:var(--blue-700);line-height:1.9;}
+.form-section{background:white;border-radius:var(--radius);border:1px solid var(--blue-100);padding:22px;margin-bottom:18px;}
+.form-section h4{font-size:0.9rem;font-weight:800;color:var(--gray-900);margin-bottom:14px;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:0.77rem;font-weight:700;color:var(--gray-700);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:12px 14px;border:2px solid var(--gray-200);border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;color:var(--gray-700);outline:none;transition:var(--transition);box-sizing:border-box;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--blue-500);box-shadow:0 0 0 3px rgba(59,130,246,0.1);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:500px){.form-row{grid-template-columns:1fr;}}
+.confirm-btn{width:100%;padding:15px;background:linear-gradient(135deg,var(--blue-600),var(--blue-700));color:white;border:none;border-radius:50px;font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(37,99,235,0.35);transition:all 0.2s;}
+.confirm-btn:hover{transform:translateY(-2px);}
+.confirm-btn:disabled{opacity:0.55;cursor:not-allowed;transform:none;}
+.back-link{display:inline-flex;align-items:center;gap:5px;font-size:0.84rem;font-weight:700;color:var(--blue-600);cursor:pointer;margin-bottom:18px;background:none;border:none;font-family:'Plus Jakarta Sans',sans-serif;padding:0;}
+.back-link:hover{text-decoration:underline;}
+.success-wrap{text-align:center;padding:16px 0;}
+.success-wrap .bigico{font-size:4rem;margin-bottom:14px;}
+.success-wrap h2{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:800;color:var(--gray-900);margin-bottom:8px;}
+.success-wrap p{color:var(--gray-500);font-size:0.88rem;margin-bottom:20px;}
+.oid-box{background:var(--blue-50);border:2px dashed var(--blue-400);border-radius:14px;padding:16px;margin-bottom:20px;}
+.oid-label{font-size:0.7rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;}
+.oid-val{font-size:1.5rem;font-weight:800;color:var(--blue-600);letter-spacing:1px;}
+.oid-note{font-size:0.72rem;color:var(--gray-400);margin-top:4px;}
+.wa-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#25d366;color:white;padding:14px 28px;border-radius:50px;font-weight:700;font-size:0.95rem;text-decoration:none;box-shadow:0 4px 20px rgba(37,211,102,0.4);margin-bottom:12px;width:100%;box-sizing:border-box;}
+.wa-btn:hover{background:#1ebe5d;transform:translateY(-1px);}
+.track-link{display:inline-flex;align-items:center;gap:5px;font-size:0.84rem;color:var(--blue-600);font-weight:700;text-decoration:none;}
+.tag-note{display:inline-flex;align-items:center;gap:6px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 14px;font-size:0.8rem;color:#15803d;font-weight:600;margin-bottom:18px;}
+.cart-preview{margin-bottom:80px;}
+.cart-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:white;border-radius:10px;margin-bottom:6px;border:1px solid var(--blue-100);font-size:0.84rem;}
+.svc-badge{display:inline-block;background:var(--blue-50);color:var(--blue-700);font-size:0.72rem;font-weight:700;padding:3px 10px;border-radius:50px;margin-bottom:16px;}
+/* inline error box replaces alert() */
+.err-box{display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px 16px;font-size:0.85rem;color:#dc2626;margin-top:12px;line-height:1.6;}
+.err-box.show{display:block;}
+/* AUTH OVERLAY — hidden by default, shown via .show class */
+.auth-overlay{position:fixed;inset:0;background:linear-gradient(145deg,#0f172a 0%,#1e3a8a 50%,#1d4ed8 100%);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;}
+.auth-overlay.show{display:flex;}
+.auth-overlay-box{background:white;border-radius:24px;padding:40px 36px;max-width:420px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,0.4);}
+.auth-overlay-box img{width:64px;height:64px;border-radius:16px;margin-bottom:16px;}
+.auth-overlay-box h2{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:800;color:var(--gray-900);margin-bottom:8px;}
+.auth-overlay-box p{font-size:0.875rem;color:var(--gray-500);margin-bottom:24px;line-height:1.6;}
+.auth-overlay-btns{display:flex;flex-direction:column;gap:10px;}
+.ao-login{padding:14px;background:linear-gradient(135deg,var(--blue-600),var(--blue-700));color:white;border:none;border-radius:50px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;text-decoration:none;display:block;transition:all 0.2s;box-shadow:0 6px 20px rgba(37,99,235,0.35);}
+.ao-login:hover{transform:translateY(-2px);}
+.ao-register{padding:13px;background:white;color:var(--blue-600);border:2px solid var(--blue-200);border-radius:50px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;text-decoration:none;display:block;transition:all 0.2s;}
+.ao-register:hover{border-color:var(--blue-500);background:var(--blue-50);}
+.ao-back{margin-top:14px;font-size:0.82rem;color:var(--gray-400);display:block;}
+.ao-back a{color:var(--gray-500);font-weight:600;text-decoration:none;}
+</style>
+</head>
+<body>
+
+<!-- AUTH OVERLAY: display:none by default — NO blink -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-overlay-box">
+    <img src="logo.svg" alt="LaundryPro">
+    <h2>Login Required</h2>
+    <p>Please login or create a free account to place your laundry pickup order.</p>
+    <div class="auth-overlay-btns">
+      <a href="login.html" class="ao-login">🔐 Login to My Account</a>
+      <a href="register.html" class="ao-register">🚀 Create Free Account</a>
+    </div>
+    <span class="ao-back">Just browsing? <a href="index.html">Go back to Home</a></span>
+  </div>
+</div>
+
+<nav class="navbar">
+<a href="index.html" class="navbar-brand"><img src="logo.svg" alt="LaundryPro" style="width:38px;height:38px;border-radius:10px;"><span>LaundryPro</span></a>
+<div class="nav-links">
+<a href="index.html">Home</a><a href="services.html">Services</a><a href="pricing.html">Pricing</a>
+<a href="about.html">About</a><a href="faq.html">FAQ</a><a href="tracking.html">Track Order</a>
+<a href="contact.html">Contact</a><a href="dashboard.html">My Orders</a>
+<a href="book.html" class="nav-cta active">Book Pickup</a>
+</div>
+<button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+<a href="index.html">Home</a><a href="services.html">Services</a><a href="pricing.html">Pricing</a>
+<a href="about.html">About</a><a href="faq.html">FAQ</a><a href="tracking.html">Track Order</a>
+<a href="contact.html">Contact</a><a href="dashboard.html">My Orders</a>
+<a href="book.html" class="nav-cta">Book Pickup</a>
+</div>
+
+<section class="section page-top">
+<div class="max-w" style="max-width:720px;">
+
+<div class="steps-bar">
+  <div class="step-dot active" id="sd1"><div class="step-num" id="sn1">1</div><div class="step-lbl">Clothes</div></div>
+  <div class="step-dot"        id="sd2"><div class="step-num" id="sn2">2</div><div class="step-lbl">Details</div></div>
+  <div class="step-dot"        id="sd3"><div class="step-num" id="sn3">3</div><div class="step-lbl">Payment</div></div>
+  <div class="step-dot"        id="sd4"><div class="step-num" id="sn4">4</div><div class="step-lbl">Done</div></div>
+</div>
+
+<!-- STEP 1 -->
+<div class="step-panel active" id="step1">
+  <span class="section-tag">Step 1 of 4</span>
+  <h2 class="section-title" style="font-size:1.6rem;margin-top:8px;margin-bottom:6px;">Select Your Clothes</h2>
+  <p style="color:var(--gray-500);font-size:0.88rem;margin-bottom:22px;">Pick a service, then use + / − to add items. Minimum order ₹100.</p>
+  <div class="svc-tabs" id="svcTabs">
+    <button class="svc-tab active" data-svc="wash">👕 Wash &amp; Fold</button>
+    <button class="svc-tab" data-svc="iron">🔥 Steam Ironing</button>
+    <button class="svc-tab" data-svc="bundle">✨ Wash+Iron</button>
+    <button class="svc-tab" data-svc="dry">👔 Dry Clean</button>
+    <button class="svc-tab" data-svc="home">🛏️ Home/Linen</button>
+    <button class="svc-tab" data-svc="shoe">👟 Shoes</button>
+  </div>
+  <div id="svcBadge" class="svc-badge">Wash &amp; Fold Prices</div>
+  <div id="itemsGrid" class="items-grid"></div>
+  <div id="cartPreview" class="cart-preview" style="display:none;">
+    <div style="font-size:0.72rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Your Cart</div>
+    <div id="cartRows"></div>
+  </div>
+  <div class="bill-strip">
+    <div class="bs-left">
+      <span class="bs-lbl">Estimated Total</span>
+      <span class="bs-total" id="stripTotal">₹0</span>
+      <span class="bs-count" id="stripCount">0 items added</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="min-warn" id="minWarn" style="display:none;">Min ₹100</span>
+      <button class="next-btn" id="toStep2" disabled>Details →</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="step-panel" id="step2">
+  <button class="back-link" id="back1">← Back</button>
+  <span class="section-tag">Step 2 of 4</span>
+  <h2 class="section-title" style="font-size:1.6rem;margin-top:8px;margin-bottom:6px;">Your Pickup Details</h2>
+  <p style="color:var(--gray-500);font-size:0.88rem;margin-bottom:22px;">Tell us where and when to pick up.</p>
+  <div class="form-section">
+    <h4>📋 Contact Information</h4>
+    <div class="form-row">
+      <div class="fg"><label for="dName">Full Name</label><input type="text" id="dName" placeholder="e.g. Rahul Sharma" required></div>
+      <div class="fg"><label for="dPhone">Mobile Number</label><input type="tel" id="dPhone" placeholder="+91 XXXXX XXXXX" required></div>
+    </div>
+    <div class="fg"><label for="dAddress">Pickup Address in Pune</label><input type="text" id="dAddress" placeholder="e.g. Flat 4B, Koregaon Park, Pune 411001" required></div>
+    <div class="form-row">
+      <div class="fg"><label for="dDate">Preferred Pickup Date</label><input type="date" id="dDate"></div>
+      <div class="fg">
+        <label for="dTime">Preferred Time Slot</label>
+        <select id="dTime">
+          <option value="">Any time</option>
+          <option>8:00 AM – 10:00 AM</option>
+          <option>10:00 AM – 12:00 PM</option>
+          <option>12:00 PM – 2:00 PM</option>
+          <option>2:00 PM – 4:00 PM</option>
+          <option>4:00 PM – 6:00 PM</option>
+          <option>6:00 PM – 8:00 PM</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label for="dNotes">Special Instructions (optional)</label><textarea id="dNotes" rows="2" placeholder="e.g. Handle silk sarees carefully, use mild detergent…"></textarea></div>
+  </div>
+  <div class="tag-note">🔒 Your clothes are fully insured from pickup to delivery.</div>
+  <button class="confirm-btn" id="toStep3">Review Bill &amp; Pay →</button>
+</div>
+
+<!-- STEP 3 -->
+<div class="step-panel" id="step3">
+  <button class="back-link" id="back2">← Back</button>
+  <span class="section-tag">Step 3 of 4</span>
+  <h2 class="section-title" style="font-size:1.6rem;margin-top:8px;margin-bottom:6px;">Review &amp; Pay</h2>
+  <p style="color:var(--gray-500);font-size:0.88rem;margin-bottom:22px;">Check your bill and choose how to pay.</p>
+  <div class="bill-card">
+    <div class="bill-hdr"><h3>🧾 Order Bill</h3><p id="s3Who">For: —</p></div>
+    <div class="bill-rows-wrap" id="s3Rows"></div>
+    <div class="bill-rows-wrap">
+      <div class="bill-row">
+        <span class="rname">Pickup &amp; Delivery</span>
+        <span class="rprice" id="s3Del">—</span>
+      </div>
+    </div>
+    <div class="bill-ftr">
+      <div><div class="flabel">Total Amount</div><div class="del-note" id="s3DelNote"></div></div>
+      <div class="ftotal" id="s3Grand">₹0</div>
+    </div>
+  </div>
+  <div style="font-size:0.72rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Choose Payment Method</div>
+  <div class="pay-methods">
+    <div class="pay-opt" id="pUpi" onclick="selPay('upi')">
+      <div class="pay-radio"></div><div class="pay-icon">📱</div>
+      <div class="pay-info"><h4>UPI Payment</h4><p>GPay / PhonePe / Paytm — pay now</p></div>
+    </div>
+    <div class="pay-opt" id="pCod" onclick="selPay('cod')">
+      <div class="pay-radio"></div><div class="pay-icon">💵</div>
+      <div class="pay-info"><h4>Cash on Delivery</h4><p>Pay cash when clothes are delivered</p></div>
+    </div>
+  </div>
+  <div class="upi-box" id="upiBox">
+    <div style="font-size:0.8rem;font-weight:700;color:var(--blue-700);margin-bottom:4px;">Pay to UPI ID</div>
+    <div class="upi-id-row">
+      <span id="upiTxt">pawardigvijay2006@oksbi</span>
+      <button type="button" class="copy-btn" onclick="copyUpi()">Copy</button>
+    </div>
+    <div class="upi-steps">
+      1. Open GPay / PhonePe / Paytm<br>
+      2. Send ₹<span id="upiAmt">—</span> to the UPI ID above<br>
+      3. Screenshot the payment confirmation<br>
+      4. Click Confirm Order — we'll verify on WhatsApp
+    </div>
+  </div>
+  <div class="form-section" style="margin-bottom:20px;">
+    <h4>📍 Pickup Summary</h4>
+    <div style="font-size:0.875rem;color:var(--gray-700);line-height:2.1;">
+      <b>Name:</b> <span id="s3Name">—</span><br>
+      <b>Phone:</b> <span id="s3Phone">—</span><br>
+      <b>Address:</b> <span id="s3Addr">—</span><br>
+      <b>Date:</b> <span id="s3Date">—</span> &nbsp; <b>Time:</b> <span id="s3Time">—</span>
+    </div>
+  </div>
+  <div class="err-box" id="orderErrBox"></div>
+  <button class="confirm-btn" id="confirmBtn" disabled>✅ Confirm Order</button>
+  <p style="text-align:center;font-size:0.76rem;color:var(--gray-400);margin-top:10px;">We'll confirm your pickup time via WhatsApp within 30 minutes.</p>
+</div>
+
+<!-- STEP 4 -->
+<div class="step-panel" id="step4">
+  <div class="success-wrap animate">
+    <div class="bigico">🎉</div>
+    <h2>Order Confirmed!</h2>
+    <p>Your laundry pickup has been booked successfully. We'll WhatsApp you to confirm the pickup time.</p>
+    <div class="oid-box">
+      <div class="oid-label">Your Order ID</div>
+      <div class="oid-val" id="finalOid">—</div>
+      <div class="oid-note">Save this to track your order anytime</div>
+    </div>
+    <div style="background:white;border:1px solid var(--blue-100);border-radius:14px;padding:16px;margin-bottom:22px;text-align:left;font-size:0.86rem;color:var(--gray-700);line-height:2.1;">
+      <b>📦 Items:</b> <span id="s4Items">—</span><br>
+      <b>💰 Total:</b> <span id="s4Total">—</span><br>
+      <b>💳 Payment:</b> <span id="s4Pay">—</span><br>
+      <b>📍 Pickup:</b> <span id="s4Addr">—</span>
+    </div>
+    <!-- waBtn href is populated by JS — do NOT put href="#" -->
+    <a id="waBtn" href="" target="_blank" rel="noopener noreferrer" class="wa-btn">💬 Send Order Details on WhatsApp</a>
+    <a href="tracking.html" class="track-link" style="display:block;margin-top:12px;">🔍 Track your order →</a>
+  </div>
+</div>
+
+</div>
+</section>
+
+<footer>
+<div class="max-w">
+<div class="footer-grid">
+<div class="footer-brand"><div class="brand-name"><img src="logo.svg" style="width:28px;height:28px;border-radius:6px;vertical-align:middle;margin-right:8px;">LaundryPro</div><p>Pune's trusted doorstep laundry service.</p></div>
+<div class="footer-col"><h4>Pages</h4><a href="index.html">Home</a><a href="services.html">Services</a><a href="pricing.html">Pricing</a><a href="about.html">About</a></div>
+<div class="footer-col"><h4>Quick Actions</h4><a href="book.html">Book Pickup</a><a href="tracking.html">Track Order</a><a href="contact.html">Contact</a></div>
+<div class="footer-col"><h4>Contact</h4><p>📍 Pune, Maharashtra</p><p>📞 +91 78878 52991</p><p>✉️ hello@laundrypro.in</p></div>
+</div>
+<div class="footer-bottom"><p>© 2026 LaundryPro. All rights reserved.</p><p>💻 Designed and Built by Digvijay Pawar</p></div>
+</div>
+</footer>
+
+<script type="module">
+import { initializeApp }             from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey:"AIzaSyD1afwdQ28-HpDhfOi8Iuh7cNFU4I-Q_44",
+  authDomain:"laundry-booking-system-1086d.firebaseapp.com",
+  projectId:"laundry-booking-system-1086d",
+  storageBucket:"laundry-booking-system-1086d.firebasestorage.app",
+  messagingSenderId:"200596469748",
+  appId:"1:200596469748:web:cd3f22f4791975b3d26ba1"
+});
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+const WA_NUM   = "917887852991";
+const UPI_ID   = "pawardigvijay2006@oksbi";
+const MIN      = 100;
+const FREE_DEL = 200;
+const DEL_FEE  = 30;
+
+/* ── State ── */
+let currentUser = null;  // always use this, NEVER auth.currentUser directly
+let cart        = {};
+let activeSvc   = "wash";
+let payMethod   = "";
+let orderPlaced = false; // prevents goStep(1) after successful order
+let authDone    = false; // prevents repeated goStep(1) on re-renders
+
+/* ── Price data ── */
+const CAT = {
+  wash:  {label:"Wash & Fold",items:[
+    {id:"w1",name:"Shirt / T-Shirt",   price:8,  e:"👕"},
+    {id:"w2",name:"Jeans / Trousers",  price:10, e:"👖"},
+    {id:"w3",name:"Kurta / Salwar",    price:20, e:"👘"},
+    {id:"w4",name:"Underwear / Socks", price:5,  e:"🧦"},
+    {id:"w5",name:"Saree",             price:30, e:"🥻"},
+    {id:"w6",name:"Suit / Blazer",     price:50, e:"🤵"},
+    {id:"w7",name:"Jacket / Hoodie",   price:35, e:"🧥"},
+    {id:"w8",name:"Dress / Skirt",     price:25, e:"👗"},
+  ]},
+  iron:  {label:"Steam Ironing",items:[
+    {id:"i1",name:"Shirt / T-Shirt",   price:8,  e:"👕"},
+    {id:"i2",name:"Jeans / Trousers",  price:10, e:"👖"},
+    {id:"i3",name:"Kurta / Salwar",    price:12, e:"👘"},
+    {id:"i4",name:"Saree",             price:20, e:"🥻"},
+    {id:"i5",name:"Suit (2-piece)",    price:40, e:"🤵"},
+    {id:"i6",name:"Dress / Skirt",     price:15, e:"👗"},
+    {id:"i7",name:"Formal Shirt",      price:12, e:"👔"},
+  ]},
+  bundle:{label:"Wash + Iron Bundle",items:[
+    {id:"b1",name:"Shirt (Wash+Iron)", price:19, e:"👕"},
+    {id:"b2",name:"Jeans (Wash+Iron)", price:25, e:"👖"},
+    {id:"b3",name:"Kurta (Wash+Iron)", price:30, e:"👘"},
+    {id:"b4",name:"Saree (Wash+Iron)", price:55, e:"🥻"},
+    {id:"b5",name:"Suit (Wash+Iron)",  price:80, e:"🤵"},
+    {id:"b6",name:"Blanket",           price:120,e:"🛌"},
+  ]},
+  dry:   {label:"Dry Cleaning",items:[
+    {id:"d1",name:"Shirt / Blouse",       price:50,  e:"👕"},
+    {id:"d2",name:"Suit (2-piece)",       price:160, e:"🤵"},
+    {id:"d3",name:"Saree (Silk)",         price:150, e:"🥻"},
+    {id:"d4",name:"Jacket / Coat",        price:150, e:"🧥"},
+    {id:"d5",name:"Sherwani / Lehenga",   price:200, e:"👘"},
+    {id:"d6",name:"Jeans / Trousers",     price:60,  e:"👖"},
+    {id:"d7",name:"Dress / Gown",         price:120, e:"👗"},
+  ]},
+  home:  {label:"Home & Linen",items:[
+    {id:"h1",name:"Single Bedsheet",      price:60,  e:"🛏️"},
+    {id:"h2",name:"Double Bedsheet",      price:90,  e:"🛏️"},
+    {id:"h3",name:"Pillow Cover",         price:15,  e:"🪅"},
+    {id:"h4",name:"Woolen Blanket",       price:180, e:"🛌"},
+    {id:"h5",name:"Curtain (per piece)",  price:80,  e:"🪞"},
+    {id:"h6",name:"Bath Towel",           price:30,  e:"🚿"},
+    {id:"h7",name:"Duvet Cover",          price:120, e:"🛏️"},
+  ]},
+  shoe:  {label:"Shoe Cleaning",items:[
+    {id:"s1",name:"Sneakers (pair)",      price:99,  e:"👟"},
+    {id:"s2",name:"Leather Shoes (pair)", price:120, e:"👞"},
+    {id:"s3",name:"Sandals / Slippers",   price:60,  e:"🩴"},
+    {id:"s4",name:"Heels / Formal",       price:99,  e:"👠"},
+    {id:"s5",name:"Boots (pair)",         price:150, e:"🥾"},
+  ]}
+};
+
+/* ── AUTH CHECK ────────────────────────────────────────────────────────────
+   FIXES:
+   1. Overlay starts hidden (no blink) — shown only when user===null
+   2. currentUser stored here — auth.currentUser can be null during init
+   3. goStep(1) called only ONCE on page load via authDone flag
+   4. After order placed, authDone prevents reset back to step 1
+─────────────────────────────────────────────────────────────────────────── */
+onAuthStateChanged(auth, function(user) {
+  currentUser = user;
+  const overlay = document.getElementById("authOverlay");
+
+  if (!user) {
+    sessionStorage.setItem("redirectAfterLogin", "book.html");
+    overlay.classList.add("show");
+  } else {
+    overlay.classList.remove("show");
+    const nm = document.getElementById("dName");
+    if (nm && user.displayName && !nm.value) nm.value = user.displayName;
+  }
+
+  // Only reset to step 1 on the very first auth resolution
+  if (!authDone && !orderPlaced) {
+    authDone = true;
+    goStep(1);
+  }
+});
+
+/* ── Helpers ── */
+function findItem(id) {
+  for (const svc of Object.values(CAT)) {
+    const f = svc.items.find(i => i.id === id);
+    if (f) return f;
+  }
+  return null;
+}
+
+function showErr(msg) {
+  const b = document.getElementById("orderErrBox");
+  b.textContent = msg;
+  b.classList.add("show");
+}
+function hideErr() {
+  const b = document.getElementById("orderErrBox");
+  b.classList.remove("show");
+  b.textContent = "";
+}
+
+/* ── Render item grid ── */
+function renderItems(svc) {
+  activeSvc = svc;
+  document.getElementById("svcBadge").textContent = CAT[svc].label + " Prices";
+  document.getElementById("itemsGrid").innerHTML = CAT[svc].items.map(it => {
+    const q = cart[it.id] || 0;
+    return `<div class="item-card ${q>0?"has-qty":""}" id="card_${it.id}">
+      <div class="item-info">
+        <div class="item-name">${it.e} ${it.name}</div>
+        <div class="item-price">₹${it.price} per item</div>
+      </div>
+      <div class="qty-ctrl">
+        <button type="button" class="qty-btn" onclick="chQty('${it.id}',-1)">−</button>
+        <span class="qty-num" id="qn_${it.id}">${q}</span>
+        <button type="button" class="qty-btn" onclick="chQty('${it.id}',1)">+</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ── Quantity change ── */
+window.chQty = function(id, d) {
+  const cur = cart[id] || 0;
+  const nxt = Math.max(0, cur + d);
+  if (nxt === 0) delete cart[id]; else cart[id] = nxt;
+  const el = document.getElementById("qn_"   + id);
+  const cd = document.getElementById("card_" + id);
+  if (el) el.textContent = nxt;
+  if (cd) cd.classList.toggle("has-qty", nxt > 0);
+  updateStrip();
+  renderCartPreview();
+};
+
+function calcCart() {
+  let total = 0, count = 0;
+  Object.entries(cart).forEach(([id, qty]) => {
+    const it = findItem(id);
+    if (it) { total += it.price * qty; count += qty; }
+  });
+  return { total, count };
+}
+
+function updateStrip() {
+  const { total, count } = calcCart();
+  document.getElementById("stripTotal").textContent = "₹" + total;
+  document.getElementById("stripCount").textContent = count + " item" + (count !== 1 ? "s" : "") + " added";
+  const btn  = document.getElementById("toStep2");
+  const warn = document.getElementById("minWarn");
+  btn.disabled = total < MIN;
+  warn.style.display = (count > 0 && total < MIN) ? "inline" : "none";
+}
+
+function renderCartPreview() {
+  const entries = Object.entries(cart).filter(([, q]) => q > 0);
+  const wrap    = document.getElementById("cartPreview");
+  const rows    = document.getElementById("cartRows");
+  if (!entries.length) { wrap.style.display = "none"; return; }
+  wrap.style.display = "block";
+  rows.innerHTML = entries.map(([id, qty]) => {
+    const it = findItem(id); if (!it) return "";
+    return `<div class="cart-row">
+      <span>${it.e} ${it.name} <span style="color:var(--gray-400)">×${qty}</span></span>
+      <span style="font-weight:700;color:var(--blue-600)">₹${it.price * qty}</span>
+    </div>`;
+  }).join("");
+}
+
+/* ── Step navigation ── */
+function goStep(n) {
+  [1, 2, 3, 4].forEach(i => {
+    document.getElementById("step" + i).classList.toggle("active", i === n);
+    const dot = document.getElementById("sd" + i);
+    dot.classList.toggle("active", i === n);
+    dot.classList.toggle("done",   i < n);
+    document.getElementById("sn" + i).textContent = i < n ? "✓" : i;
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ── Button listeners ── */
+document.getElementById("svcTabs").addEventListener("click", e => {
+  const btn = e.target.closest(".svc-tab"); if (!btn) return;
+  document.querySelectorAll(".svc-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderItems(btn.dataset.svc);
+});
+
+document.getElementById("toStep2").addEventListener("click", () => {
+  document.getElementById("dDate").min = new Date().toISOString().split("T")[0];
+  goStep(2);
+});
+document.getElementById("back1").addEventListener("click", () => goStep(1));
+
+document.getElementById("toStep3").addEventListener("click", () => {
+  const n = document.getElementById("dName").value.trim();
+  const p = document.getElementById("dPhone").value.trim();
+  const a = document.getElementById("dAddress").value.trim();
+  if (!n) { alert("Please enter your name."); return; }
+  if (!p) { alert("Please enter your phone number."); return; }
+  if (!a) { alert("Please enter your pickup address."); return; }
+  populateStep3();
+  goStep(3);
+});
+document.getElementById("back2").addEventListener("click", () => goStep(2));
+
+/* ── Populate step 3 review ── */
+function populateStep3() {
+  const name  = document.getElementById("dName").value.trim();
+  const phone = document.getElementById("dPhone").value.trim();
+  const addr  = document.getElementById("dAddress").value.trim();
+  const date  = document.getElementById("dDate").value  || "Flexible";
+  const time  = document.getElementById("dTime").value  || "Any time";
+
+  document.getElementById("s3Who").textContent   = "For: " + name;
+  document.getElementById("s3Name").textContent  = name;
+  document.getElementById("s3Phone").textContent = phone;
+  document.getElementById("s3Addr").textContent  = addr;
+  document.getElementById("s3Date").textContent  = date;
+  document.getElementById("s3Time").textContent  = time;
+
+  const entries = Object.entries(cart).filter(([, q]) => q > 0);
+  let sub = 0;
+  const rows = entries.map(([id, qty]) => {
+    const it = findItem(id); if (!it) return "";
+    sub += it.price * qty;
+    return `<div class="bill-row">
+      <span class="rname">${it.e} ${it.name}<span class="rqty">×${qty}</span></span>
+      <span class="rprice">₹${it.price * qty}</span>
+    </div>`;
+  }).join("");
+  document.getElementById("s3Rows").innerHTML = rows;
+
+  const del   = sub >= FREE_DEL ? 0 : DEL_FEE;
+  const grand = sub + del;
+  document.getElementById("s3Del").textContent     = del === 0 ? "FREE 🎉" : "₹" + del;
+  document.getElementById("s3Grand").textContent   = "₹" + grand;
+  document.getElementById("s3DelNote").textContent = del === 0
+    ? "Free delivery — orders above ₹200 ✓"
+    : "Add ₹" + (FREE_DEL - sub) + " more for free delivery";
+  document.getElementById("upiAmt").textContent    = grand;
+}
+
+/* ── Payment selection ── */
+window.selPay = function(m) {
+  payMethod = m;
+  document.getElementById("pUpi").classList.toggle("sel", m === "upi");
+  document.getElementById("pCod").classList.toggle("sel", m === "cod");
+  document.getElementById("upiBox").classList.toggle("show", m === "upi");
+  document.getElementById("upiTxt").textContent     = UPI_ID;
+  document.getElementById("confirmBtn").disabled    = false;
+  hideErr();
+};
+
+/* ── Copy UPI ── */
+window.copyUpi = function() {
+  navigator.clipboard.writeText(UPI_ID).then(() => {
+    const b = document.querySelector(".copy-btn");
+    b.textContent = "Copied!"; b.style.background = "#16a34a";
+    setTimeout(() => { b.textContent = "Copy"; b.style.background = ""; }, 2000);
+  });
+};
+
+/* ── CONFIRM ORDER ────────────────────────────────────────────────────────
+   FIXES:
+   1. Uses stored currentUser (not auth.currentUser which can be null)
+   2. Shows inline error box instead of alert()
+   3. Sets waBtn href to full WhatsApp URL before goStep(4)
+   4. Sets orderPlaced=true so auth state change won't reset to step 1
+─────────────────────────────────────────────────────────────────────────── */
+document.getElementById("confirmBtn").addEventListener("click", async () => {
+  // Must be logged in
+  if (!currentUser) {
+    sessionStorage.setItem("redirectAfterLogin", "book.html");
+    document.getElementById("authOverlay").classList.add("show");
+    return;
+  }
+
+  const btn = document.getElementById("confirmBtn");
+  hideErr();
+  btn.textContent = "Placing Order…"; btn.disabled = true;
+
+  const name  = document.getElementById("dName").value.trim();
+  const phone = document.getElementById("dPhone").value.trim();
+  const addr  = document.getElementById("dAddress").value.trim();
+  const date  = document.getElementById("dDate").value  || "Flexible";
+  const time  = document.getElementById("dTime").value  || "Any time";
+  const notes = document.getElementById("dNotes").value.trim() || "None";
+
+  const entries = Object.entries(cart).filter(([, q]) => q > 0);
+  let sub = 0;
+  const itemList = entries.map(([id, qty]) => {
+    const it = findItem(id); if (!it) return null;
+    sub += it.price * qty;
+    return { name:it.name, emoji:it.e, qty, price:it.price, lineTotal:it.price*qty };
+  }).filter(Boolean);
+
+  const del      = sub >= FREE_DEL ? 0 : DEL_FEE;
+  const grand    = sub + del;
+  const svcLabel = CAT[activeSvc]?.label || "Laundry";
+
+  try {
+    const ref = await addDoc(collection(db, "orders"), {
+      uid:       currentUser.uid,   // guaranteed non-null
+      name, phone,
+      address:   addr,
+      service:   svcLabel,
+      items:     itemList,
+      subtotal:  sub,
+      delivery:  del,
+      total:     grand,
+      payMethod,
+      date, time, notes,
+      status:    "Received",
+      createdAt: new Date().toISOString()
+    });
+
+    const oid = ref.id;
+
+    // Populate success screen
+    document.getElementById("finalOid").textContent = oid;
+    document.getElementById("s4Items").textContent  = itemList.map(i => `${i.name} ×${i.qty}`).join(", ");
+    document.getElementById("s4Total").textContent  = "₹" + grand + (del === 0 ? " (Free Delivery)" : "");
+    document.getElementById("s4Pay").textContent    = payMethod === "upi" ? "UPI Payment" : "Cash on Delivery";
+    document.getElementById("s4Addr").textContent   = addr;
+
+    // Build WhatsApp message
+    const payStr  = payMethod === "upi" ? "UPI (screenshot sent via WhatsApp)" : "Cash on Delivery";
+    const itemMsg = itemList.map(i => `  • ${i.emoji} ${i.name} ×${i.qty} = ₹${i.lineTotal}`).join("\n");
+    const waMsg =
+      `Hi LaundryPro! 🧺 My order is confirmed.\n\n` +
+      `🆔 Order ID: ${oid}\n👤 Name: ${name}\n📞 Phone: ${phone}\n📍 Address: ${addr}\n` +
+      `📅 Pickup: ${date} | ${time}\n\n` +
+      `🧺 Items:\n${itemMsg}\n\n` +
+      `💰 Subtotal: ₹${sub}\n🚗 Delivery: ${del===0?"FREE":"₹"+del}\n💵 Total: ₹${grand}\n` +
+      `💳 Payment: ${payStr}\n📝 Notes: ${notes}\n\n` +
+      `Please confirm my pickup time. Thank you!`;
+
+    // Set WhatsApp URL on the button
+    document.getElementById("waBtn").setAttribute("href",
+      "https://wa.me/" + WA_NUM + "?text=" + encodeURIComponent(waMsg)
+    );
+
+    orderPlaced = true; // prevent auth listener resetting to step 1
+    goStep(4);
+
+  } catch (err) {
+    console.error("Order error:", err.code, err.message);
+    const msg = err.code === "permission-denied"
+      ? "Permission error. Please logout, login again and retry."
+      : "Something went wrong. Please try again or call us on +91 78878 52991.";
+    showErr(msg);
+    btn.textContent = "✅ Confirm Order";
+    btn.disabled    = false;
+  }
+});
+
+/* ── Init ── */
+renderItems("wash");
+updateStrip();
+</script>
+
+<script>
+document.getElementById("hamburger").addEventListener("click", function() {
+  this.classList.toggle("open");
+  document.getElementById("mobileMenu").classList.toggle("open");
+});
+new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) { if (e.isIntersecting) e.target.classList.add("visible"); });
+}, { threshold:0.1 }).observe(document.querySelector(".animate") || document.body);
+</script>
+</body>
+</html>

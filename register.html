@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register - LaundryPro</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{background:linear-gradient(145deg,#0f172a 0%,#1e3a8a 40%,#1d4ed8 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.auth-container{width:100%;max-width:460px;}
+.auth-brand{text-align:center;margin-bottom:32px;}
+.auth-brand a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;}
+.auth-brand span{font-size:1.5rem;font-weight:800;color:white;}
+.auth-card{background:white;border-radius:24px;padding:40px;box-shadow:0 25px 80px rgba(0,0,0,0.35);}
+.auth-card h2{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:800;color:var(--gray-900);margin-bottom:6px;}
+.sub{font-size:0.875rem;color:var(--gray-500);margin-bottom:20px;}
+.g-btn{width:100%;padding:13px;border:2px solid var(--gray-200);border-radius:50px;background:white;display:flex;align-items:center;justify-content:center;gap:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:var(--gray-700);cursor:pointer;transition:var(--transition);margin-bottom:24px;}
+.g-btn:hover{border-color:var(--blue-300);transform:translateY(-1px);}
+.g-btn:disabled{opacity:0.7;cursor:not-allowed;transform:none;}
+.divider{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--gray-200);}
+.divider span{font-size:0.78rem;color:var(--gray-400);font-weight:600;text-transform:uppercase;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:0.8rem;font-weight:700;color:var(--gray-700);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;}
+.fg input{width:100%;padding:13px 16px;border:2px solid var(--gray-200);border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;color:var(--gray-700);outline:none;transition:var(--transition);box-sizing:border-box;}
+.fg input:focus{border-color:var(--blue-500);box-shadow:0 0 0 4px rgba(59,130,246,0.1);}
+.pw{position:relative;}
+.pw input{padding-right:48px;}
+.eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;color:var(--gray-400);padding:4px;}
+.sub-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--blue-600),var(--blue-700));color:white;border:none;border-radius:50px;font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:var(--transition);box-shadow:0 6px 20px rgba(37,99,235,0.35);margin-top:8px;}
+.sub-btn:hover{transform:translateY(-2px);}
+.sub-btn:disabled{opacity:0.7;cursor:not-allowed;transform:none;}
+.af{text-align:center;margin-top:20px;font-size:0.875rem;color:var(--gray-500);}
+.af a{color:var(--blue-600);font-weight:700;text-decoration:none;}
+.terms{text-align:center;margin-top:12px;font-size:0.75rem;color:var(--gray-400);line-height:1.6;}
+.msg{display:none;border-radius:10px;padding:12px 16px;font-size:0.85rem;margin-bottom:16px;line-height:1.6;}
+.msg.show{display:block;}
+.msg.e{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;}
+.msg.s{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;}
+.msg.i{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;}
+.benefits{display:flex;flex-direction:column;gap:6px;margin-bottom:20px;padding:14px;background:var(--blue-50);border-radius:10px;}
+.benefit{display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--blue-700);font-weight:600;}
+.sbar{height:4px;border-radius:2px;margin-top:6px;background:var(--gray-200);overflow:hidden;}
+.sfill{height:100%;border-radius:2px;transition:all 0.3s;width:0%;}
+.stxt{font-size:0.72rem;margin-top:4px;font-weight:600;}
+</style>
+</head>
+<body>
+<div class="auth-container">
+  <div class="auth-brand">
+    <a href="index.html">
+      <img src="logo.svg" alt="" style="width:44px;height:44px;border-radius:12px;">
+      <span>LaundryPro</span>
+    </a>
+  </div>
+  <div class="auth-card">
+    <h2>Create account</h2>
+    <p class="sub">Join happy customers across Pune</p>
+
+    <div class="benefits">
+      <div class="benefit">✓ Track all your orders in one place</div>
+      <div class="benefit">✓ Free pickup and delivery on orders above Rs. 200</div>
+      <div class="benefit">✓ Get WhatsApp updates on your order</div>
+    </div>
+
+    <button class="g-btn" id="gbtn">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Sign up with Google
+    </button>
+
+    <div class="divider"><span>or sign up with email</span></div>
+
+    <div class="msg e" id="merr"></div>
+    <div class="msg s" id="mok"></div>
+    <div class="msg i" id="minfo"></div>
+
+    <form id="rform" novalidate>
+      <div class="fg">
+        <label>Full Name</label>
+        <input type="text" id="fname" placeholder="e.g. Rahul Sharma" autocomplete="name" required>
+      </div>
+      <div class="fg">
+        <label>Email Address</label>
+        <input type="email" id="femail" placeholder="you@example.com" autocomplete="email" required>
+      </div>
+      <div class="fg">
+        <label>Mobile Number</label>
+        <input type="tel" id="fphone" placeholder="+91 XXXXX XXXXX" autocomplete="tel" maxlength="13">
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <div class="pw">
+          <input type="password" id="fpwd" placeholder="Min. 6 characters" autocomplete="new-password" required minlength="6">
+          <button type="button" class="eye" id="eye" tabindex="-1">👁️</button>
+        </div>
+        <div class="sbar"><div class="sfill" id="sfill"></div></div>
+        <div class="stxt" id="stxt"></div>
+      </div>
+      <button type="submit" class="sub-btn" id="rbtn">🚀 Create My Account</button>
+    </form>
+
+    <div class="af">Already have an account? <a href="login.html">Login here</a></div>
+    <p class="terms">By creating an account you agree to our Terms of Service</p>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged,
+  createUserWithEmailAndPassword, updateProfile,
+  GoogleAuthProvider, signInWithPopup,
+  linkWithCredential, EmailAuthProvider
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app  = initializeApp({
+  apiKey:"AIzaSyD1afwdQ28-HpDhfOi8Iuh7cNFU4I-Q_44",
+  authDomain:"laundry-booking-system-1086d.firebaseapp.com",
+  projectId:"laundry-booking-system-1086d",
+  storageBucket:"laundry-booking-system-1086d.firebasestorage.app",
+  messagingSenderId:"200596469748",
+  appId:"1:200596469748:web:cd3f22f4791975b3d26ba1"
+});
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+onAuthStateChanged(auth, u => { if(u) location.href="dashboard.html"; });
+
+const g  = id => document.getElementById(id);
+const cl = ()  => ["merr","mok","minfo"].forEach(id=>{g(id).classList.remove("show");g(id).innerHTML="";});
+const se = h   => { cl(); g("merr").innerHTML=h;  g("merr").classList.add("show"); };
+const ss = h   => { cl(); g("mok").innerHTML=h;   g("mok").classList.add("show"); };
+const si = h   => { cl(); g("minfo").innerHTML=h; g("minfo").classList.add("show"); };
+const GSVG = `<svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg> Sign up with Google`;
+
+async function saveUser(user, phone, name) {
+  try {
+    await setDoc(doc(db,"users",user.uid),{
+      name: name||user.displayName||"",
+      email: user.email||"",
+      phone: phone||"",
+      updatedAt: new Date().toISOString()
+    },{ merge:true });
+  } catch(e){ console.warn("Firestore:",e); }
+}
+
+/* password strength */
+g("fpwd").addEventListener("input", function(){
+  const v=this.value, f=g("sfill"), t=g("stxt");
+  if(!v.length){f.style.width="0%";t.textContent="";return;}
+  let s=0;
+  if(v.length>=6)s++; if(v.length>=10)s++;
+  if(/[A-Z]/.test(v))s++; if(/[0-9]/.test(v))s++; if(/[^A-Za-z0-9]/.test(v))s++;
+  const lv=[{w:"20%",c:"#ef4444",t:"Weak"},{w:"40%",c:"#f97316",t:"Fair"},{w:"60%",c:"#eab308",t:"Good"},{w:"80%",c:"#22c55e",t:"Strong"},{w:"100%",c:"#16a34a",t:"Very Strong"}];
+  const l=lv[Math.min(s-1,4)];
+  f.style.width=l.w; f.style.background=l.c; t.textContent=l.t; t.style.color=l.c;
+});
+g("eye").addEventListener("click",()=>{
+  const i=g("fpwd"); i.type=i.type==="password"?"text":"password";
+  g("eye").textContent=i.type==="password"?"👁️":"🙈";
+});
+
+/* ── EMAIL REGISTER ──────────────────────────────────── */
+g("rform").addEventListener("submit", async ev => {
+  ev.preventDefault(); cl();
+  const name  = g("fname").value.trim();
+  const email = g("femail").value.trim().toLowerCase();
+  const phone = g("fphone").value.trim();
+  const pwd   = g("fpwd").value;
+
+  if(!name)       { se("Please enter your full name."); return; }
+  if(!email)      { se("Please enter your email address."); return; }
+  if(pwd.length<6){ se("Password must be at least 6 characters."); return; }
+
+  const btn=g("rbtn"); btn.textContent="Creating…"; btn.disabled=true;
+
+  try {
+    /* Try creating fresh account */
+    const cred = await createUserWithEmailAndPassword(auth, email, pwd);
+    await updateProfile(cred.user,{displayName:name});
+    await saveUser(cred.user, phone, name);
+    ss("Account created! Redirecting…");
+    setTimeout(()=>location.href="dashboard.html",1000);
+
+  } catch(e) {
+    console.log("register error:", e.code);
+
+    /* ── Email already exists via Google → link password to it ── */
+    if(e.code==="auth/email-already-in-use") {
+      si("This email is already registered. Checking your account…");
+
+      try {
+        /* Sign in with Google to get the existing account */
+        const prov = new GoogleAuthProvider();
+        prov.setCustomParameters({prompt:"select_account", login_hint:email});
+        const gRes = await signInWithPopup(auth, prov);
+
+        /* Link the email+password credential */
+        const eCred = EmailAuthProvider.credential(email, pwd);
+        await linkWithCredential(gRes.user, eCred);
+        await updateProfile(gRes.user,{displayName: gRes.user.displayName||name});
+        await saveUser(gRes.user, phone, name);
+
+        ss("✅ Password linked to your Google account! You can now use both login methods. Redirecting…");
+        setTimeout(()=>location.href="dashboard.html",1800);
+
+      } catch(e2) {
+        console.log("link during register error:", e2.code);
+
+        if(e2.code==="auth/popup-closed-by-user"||e2.code==="auth/cancelled-popup-request"){
+          si("Cancelled. If already registered, <a href='login.html' style='color:#1e40af;font-weight:700;'>go to Login →</a>");
+        } else if(e2.code==="auth/provider-already-linked") {
+          /* Both providers already linked — just redirect to login */
+          si("Account already set up! <a href='login.html' style='color:#1e40af;font-weight:700;'>Go to Login →</a>");
+        } else if(e2.code==="auth/wrong-password"||e2.code==="auth/invalid-credential") {
+          /* Account exists with email+password already (not Google) */
+          si("This email is already registered with a password. <a href='login.html' style='color:#1e40af;font-weight:700;'>Login instead →</a>");
+        } else {
+          se(`Could not link account (${e2.code}). <a href='login.html' style='color:#dc2626;font-weight:700;'>Try logging in →</a>`);
+        }
+      }
+    } else {
+      const m={
+        "auth/invalid-email":"Please enter a valid email address.",
+        "auth/weak-password":"Password must be at least 6 characters.",
+        "auth/network-request-failed":"No internet connection."
+      };
+      se(m[e.code]||`Registration failed (${e.code}). Please try again.`);
+    }
+
+    btn.textContent="🚀 Create My Account"; btn.disabled=false;
+  }
+});
+
+/* ── GOOGLE REGISTER ─────────────────────────────────── */
+g("gbtn").addEventListener("click", async () => {
+  cl();
+  g("gbtn").textContent="Signing up…"; g("gbtn").disabled=true;
+  try {
+    const prov = new GoogleAuthProvider();
+    prov.setCustomParameters({prompt:"select_account"});
+    const c = await signInWithPopup(auth, prov);
+    await saveUser(c.user, "", "");
+    location.href="dashboard.html";
+  } catch(e) {
+    if(e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request")
+      se(`Google sign-up failed (${e.code}).`);
+    g("gbtn").innerHTML=GSVG; g("gbtn").disabled=false;
+  }
+});
+</script>
+</body>
+</html>

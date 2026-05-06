@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaundryPro Pune – Doorstep Laundry Service</title>
+  <meta name="description" content="Pune's most trusted doorstep laundry service. Wash, Dry Clean, Iron and Delivery at your convenience.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ── HOMEPAGE ENHANCEMENTS ── */
+    :root {
+      --teal-400: #2dd4bf;
+      --teal-500: #14b8a6;
+      --amber-400: #fbbf24;
+      --amber-500: #f59e0b;
+      --coral: #ff6b6b;
+    }
+
+    /* NAVBAR with profile */
+    .profile-chip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 5px 12px 5px 5px;
+      background: var(--blue-50); border: 1px solid var(--blue-200);
+      border-radius: 50px; cursor: pointer; text-decoration: none;
+      transition: var(--transition); position: relative;
+    }
+    .profile-chip:hover { background: var(--blue-100); }
+    .profile-chip .avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue-500), var(--teal-500));
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 0.72rem; font-weight: 800;
+    }
+    .profile-chip .name { font-size: 0.8rem; font-weight: 700; color: var(--blue-700); max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #profileLogin { font-size: 0.82rem; font-weight: 700; color: var(--blue-600); padding: 7px 16px; border: 2px solid var(--blue-200); border-radius: 50px; text-decoration: none; transition: var(--transition); }
+    #profileLogin:hover { background: var(--blue-50); }
+    .profile-dropdown {
+      position: absolute; top: calc(100% + 10px); right: 0;
+      background: white; border: 1px solid var(--blue-100);
+      border-radius: var(--radius); box-shadow: var(--shadow-lg);
+      min-width: 200px; padding: 8px; z-index: 500;
+      display: none;
+    }
+    .profile-chip:hover .profile-dropdown,
+    .profile-chip:focus-within .profile-dropdown { display: block; }
+    .profile-dropdown a, .profile-dropdown button {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 10px;
+      font-size: 0.85rem; font-weight: 600; color: var(--gray-700);
+      text-decoration: none; transition: var(--transition);
+      background: none; border: none; cursor: pointer; width: 100%; font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .profile-dropdown a:hover, .profile-dropdown button:hover { background: var(--blue-50); color: var(--blue-600); }
+    .profile-dropdown hr { border: none; border-top: 1px solid var(--gray-100); margin: 4px 0; }
+
+    /* ── HERO REDESIGN ── */
+    .hero {
+      background: linear-gradient(150deg, #0c1a3a 0%, #0f2d6b 45%, #1a4fa0 75%, #0d7377 100%);
+    }
+    .hero-bg .circle-1 { background: rgba(45,212,191,0.08); }
+    .hero-bg .circle-2 { background: rgba(37,99,235,0.12); }
+    .hero-badge { background: rgba(45,212,191,0.15); border-color: rgba(45,212,191,0.3); color: #a7f3f0; }
+    .hero-badge .dot { background: var(--teal-400); }
+    .hero h1 span { color: var(--teal-400); }
+
+    /* Floating accent pill */
+    .hero-accent-pill {
+      position: absolute; top: 30%; right: 5%;
+      background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.25);
+      color: var(--amber-400); font-size: 0.78rem; font-weight: 700;
+      padding: 8px 16px; border-radius: 50px; letter-spacing: 0.5px;
+      animation: float 4s ease-in-out infinite;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* ── SECTION COLORS ── */
+    .section-teal { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); }
+    .section-warm { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); }
+
+    /* ── STEPS REDESIGN ── */
+    .steps-grid .step-card { border-top: 3px solid var(--blue-600); }
+    .steps-grid .step-card:nth-child(2) { border-top-color: var(--teal-500); }
+    .steps-grid .step-card:nth-child(3) { border-top-color: var(--amber-500); }
+    .steps-grid .step-card:nth-child(4) { border-top-color: #10b981; }
+
+    /* ── SERVICE CARDS ACCENT ── */
+    .service-card:nth-child(1) .service-img { background: linear-gradient(135deg, #eff6ff, #dbeafe); }
+    .service-card:nth-child(2) .service-img { background: linear-gradient(135deg, #f0fdfa, #ccfbf1); }
+    .service-card:nth-child(3) .service-img { background: linear-gradient(135deg, #fffbeb, #fef3c7); }
+
+    /* ── WHY US ACCENT ── */
+    .why-feature:nth-child(1) .why-feature-icon { background: #eff6ff; }
+    .why-feature:nth-child(2) .why-feature-icon { background: #f0fdfa; }
+    .why-feature:nth-child(3) .why-feature-icon { background: #fffbeb; }
+    .why-feature:nth-child(4) .why-feature-icon { background: #f0fdf4; }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      background: linear-gradient(135deg, #0c1a3a, #0f2d6b);
+      padding: 40px 5%;
+    }
+    .stats-strip-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 24px; text-align: center;
+    }
+    .stats-strip .s-num { font-size: 2.2rem; font-weight: 800; color: var(--teal-400); font-family: 'DM Serif Display', serif; line-height: 1; }
+    .stats-strip .s-lbl { font-size: 0.8rem; color: rgba(255,255,255,0.55); margin-top: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ── TRUST BADGES ── */
+    .trust-bar {
+      background: white; padding: 24px 5%;
+      border-top: 1px solid var(--blue-100); border-bottom: 1px solid var(--blue-100);
+    }
+    .trust-bar-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; gap: 40px; align-items: center; flex-wrap: wrap;
+      justify-content: center;
+    }
+    .trust-item {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.85rem; font-weight: 700; color: var(--gray-700);
+    }
+    .trust-item span.ico { font-size: 1.3rem; }
+
+    /* ── FEATURED REVIEW ── */
+    .review-highlight {
+      background: linear-gradient(135deg, #1e3a8a, #1a4fa0, #0d7377);
+      padding: 80px 5%; text-align: center;
+    }
+    .review-highlight blockquote {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.4rem, 2.8vw, 2rem);
+      color: white; max-width: 800px; margin: 0 auto 24px;
+      font-style: italic; line-height: 1.5;
+    }
+    .review-highlight cite { color: rgba(255,255,255,0.6); font-size: 0.9rem; font-style: normal; }
+
+    /* ── CTA BANNER NEW ── */
+    .cta-banner {
+      background: linear-gradient(135deg, #0c1a3a, #14b8a6);
+      padding: 80px 5%; text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-banner::before {
+      content: '🧺'; position: absolute;
+      font-size: 20rem; opacity: 0.04;
+      right: -60px; top: -40px; line-height: 1;
+    }
+
+    /* ── SECTION TITLE FONT ── */
+    .section-title { font-family: 'DM Serif Display', serif; font-weight: 400; }
+    .hero h1 { font-family: 'DM Serif Display', serif; font-weight: 400; letter-spacing: -0.5px; }
+
+    /* ── RESPONSIVE FIX ── */
+    @media (max-width: 768px) {
+      .stats-strip-inner { grid-template-columns: repeat(2, 1fr); }
+      .hero-accent-pill { display: none; }
+      .trust-bar-inner { gap: 20px; }
+    }
+    @media (max-width: 480px) {
+      .stats-strip-inner { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR with profile -->
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">
+      <div class="brand-icon"><img src="logo.svg" alt="LaundryPro" style="width:38px;height:38px;border-radius:10px;"></div>
+      <span>LaundryPro</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="services.html">Services</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="about.html">About</a>
+      <a href="faq.html">FAQ</a>
+      <a href="tracking.html">Track Order</a>
+      <a href="contact.html">Contact</a>
+      <!-- Profile section — changes based on auth state -->
+      <div id="navProfile" style="display:none;">
+        <div class="profile-chip" tabindex="0">
+          <div class="avatar" id="navAvatar">?</div>
+          <span class="name" id="navName">User</span>
+          <span style="color:var(--blue-400);font-size:0.7rem;margin-left:2px;">▾</span>
+          <div class="profile-dropdown">
+            <a href="dashboard.html">📦 My Orders</a>
+            <a href="tracking.html">🔍 Track Order</a>
+            <hr>
+            <button id="navLogoutBtn">🚪 Logout</button>
+          </div>
+        </div>
+      </div>
+      <a href="login.html" id="navLoginLink" style="font-size:0.82rem;font-weight:700;color:var(--blue-600);padding:7px 16px;border:2px solid var(--blue-200);border-radius:50px;text-decoration:none;transition:var(--transition);">Login</a>
+      <a href="book.html" class="nav-cta">Book Pickup</a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="services.html">Services</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="about.html">About</a>
+    <a href="faq.html">FAQ</a>
+    <a href="tracking.html">Track Order</a>
+    <a href="contact.html">Contact</a>
+    <a href="dashboard.html">My Orders</a>
+    <a href="book.html" class="nav-cta">Book Pickup</a>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="circle circle-1"></div>
+      <div class="circle circle-2"></div>
+      <div class="circle circle-3"></div>
+    </div>
+    <div class="hero-accent-pill">
+      ⭐ 4.9 Rating 
+    </div>
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-badge">
+          <span class="dot"></span>
+          Now serving 20+ areas in Pune
+        </div>
+        <h1>Fresh Clothes,<br><span>Zero Hassle</span></h1>
+        <p class="hero-sub">Pune's most trusted doorstep laundry service. We pick up, wash, iron and deliver — while you relax.</p>
+        <div class="hero-actions">
+          <a href="book.html" class="btn-primary">📦 Book a Pickup</a>
+          <a href="tracking.html" class="btn-outline">🔍 Track Order</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-num">500+</div>
+            <div class="stat-label">Happy Customers</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">24hr</div>
+            <div class="stat-label">Turnaround</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">4.9 ★</div>
+            <div class="stat-label">Average Rating</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card-stack">
+          <div class="hero-main-card">
+            <div class="hero-card-img">🧺</div>
+            <div class="hero-card-title">Premium Laundry Care</div>
+            <div class="hero-card-sub">Trusted by 500+ Pune families</div>
+            <div class="hero-card-tags">
+              <span class="hero-card-tag">Wash & Fold</span>
+              <span class="hero-card-tag">Dry Clean</span>
+              <span class="hero-card-tag">Ironing</span>
+            </div>
+          </div>
+          <div class="float-badge float-badge-1">
+            <div class="icon">⚡</div>
+            <div class="info">
+              <div class="label">Delivery</div>
+              <div class="value">Within 24 hrs</div>
+            </div>
+          </div>
+          <div class="float-badge float-badge-2">
+            <div class="icon">🌿</div>
+            <div class="info">
+              <div class="label">Products</div>
+              <div class="value">Eco-Friendly</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST BAR -->
+  <div class="trust-bar">
+    <div class="trust-bar-inner">
+      <div class="trust-item"><span class="ico">🚗</span> Free Pickup & Delivery</div>
+      <div class="trust-item"><span class="ico">⏰</span> 24-Hour Turnaround</div>
+      <div class="trust-item"><span class="ico">🌿</span> Eco-Friendly Detergents</div>
+      <div class="trust-item"><span class="ico">🔒</span> Clothes Insured</div>
+      <div class="trust-item"><span class="ico">💬</span> WhatsApp Updates</div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section class="section section-alt">
+    <div class="max-w">
+      <div class="section-header animate">
+        <span class="section-tag">Simple Process</span>
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-sub">Fresh laundry delivered to your door in just 4 easy steps</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card animate">
+          <div class="step-num">1</div>
+          <div class="step-icon">📱</div>
+          <h3>Book Online</h3>
+          <p>Fill out our quick booking form with your name, phone and service preference</p>
+        </div>
+        <div class="step-card animate">
+          <div class="step-num">2</div>
+          <div class="step-icon">🚗</div>
+          <h3>We Pick Up</h3>
+          <p>Our team arrives at your doorstep at the scheduled time to collect your clothes</p>
+        </div>
+        <div class="step-card animate">
+          <div class="step-num">3</div>
+          <div class="step-icon">✨</div>
+          <h3>We Clean</h3>
+          <p>Professional washing, dry cleaning or ironing with premium eco detergents</p>
+        </div>
+        <div class="step-card animate">
+          <div class="step-num">4</div>
+          <div class="step-icon">📦</div>
+          <h3>We Deliver</h3>
+          <p>Fresh, clean and folded clothes delivered back to you within 24 hours</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS STRIP -->
+  <div class="stats-strip">
+    <div class="stats-strip-inner">
+      <div class="animate">
+        <div class="s-num">500+</div>
+        <div class="s-lbl">Happy Customers</div>
+      </div>
+      <div class="animate">
+        <div class="s-num">20+</div>
+        <div class="s-lbl">Areas in Pune</div>
+      </div>
+      <div class="animate">
+        <div class="s-num">4.9★</div>
+        <div class="s-lbl">Average Rating</div>
+      </div>
+      <div class="animate">
+        <div class="s-num">1 yrs</div>
+        <div class="s-lbl">In Business</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVICES PREVIEW -->
+  <section class="section">
+    <div class="max-w">
+      <div class="section-header animate">
+        <span class="section-tag">What We Offer</span>
+        <h2 class="section-title">Our Services</h2>
+        <p class="section-sub">From everyday washing to delicate dry cleaning — we handle it all</p>
+      </div>
+      <div class="services-grid">
+        <div class="service-card animate">
+          <div class="service-img">👕</div>
+          <div class="service-body">
+            <span class="service-tag">Most Popular</span>
+            <h3>Wash and Fold</h3>
+            <p>Expert machine wash with premium detergents, then neatly folded and packed.</p>
+            <div class="service-price">Starting ₹15 per item</div>
+          </div>
+        </div>
+        <div class="service-card animate">
+          <div class="service-img">👔</div>
+          <div class="service-body">
+            <span class="service-tag" style="background:#f0fdfa;color:#0d9488;">Premium</span>
+            <h3>Dry Cleaning</h3>
+            <p>Professional dry cleaning for suits, sarees, silks and delicate garments.</p>
+            <div class="service-price" style="color:#0d9488;">Starting ₹120 per item</div>
+          </div>
+        </div>
+        <div class="service-card animate">
+          <div class="service-img">🔥</div>
+          <div class="service-body">
+            <span class="service-tag" style="background:#fffbeb;color:#d97706;">Quick</span>
+            <h3>Steam Ironing</h3>
+            <p>Professional steam ironing for crisp, wrinkle-free clothes every time.</p>
+            <div class="service-price" style="color:#d97706;">Starting ₹8 per item</div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:40px;">
+        <a href="services.html" class="btn-primary" style="display:inline-flex;background:var(--blue-600);color:white;box-shadow:0 6px 20px rgba(37,99,235,0.3);">View All Services →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE US -->
+  <section class="section section-teal">
+    <div class="max-w">
+      <div class="why-grid">
+        <div class="why-visual animate" style="background:linear-gradient(135deg,#0c1a3a,#0d7377);">
+          <div class="big-icon">🏆</div>
+          <h3>Pune's #1 Laundry Service</h3>
+          <p>Trusted by over 500 families across Koregaon Park, Baner, Kothrud, Viman Nagar and more.</p>
+          <div style="margin-top:28px;padding:16px;background:rgba(45,212,191,0.15);border-radius:12px;border:1px solid rgba(45,212,191,0.2);">
+            <div style="font-size:1.6rem;font-weight:800;color:#2dd4bf;font-family:'DM Serif Display',serif;">₹50 Off</div>
+            <div style="font-size:0.8rem;color:rgba(255,255,255,0.65);margin-top:4px;">on your first order</div>
+          </div>
+        </div>
+        <div class="why-features">
+          <div class="animate">
+            <div class="section-tag" style="margin-bottom:16px;">Why Choose Us</div>
+            <h2 class="section-title" style="text-align:left;margin-bottom:24px;">We Care About<br>Your Clothes</h2>
+          </div>
+          <div class="why-feature animate">
+            <div class="why-feature-icon">⚡</div>
+            <div>
+              <h4>24-Hour Turnaround</h4>
+              <p>We pick up and deliver back within 24 hours — faster than any competitor in Pune.</p>
+            </div>
+          </div>
+          <div class="why-feature animate">
+            <div class="why-feature-icon" style="background:#f0fdfa;">🌿</div>
+            <div>
+              <h4>Eco-Friendly Products</h4>
+              <p>We use gentle, biodegradable detergents — safe for your clothes and the planet.</p>
+            </div>
+          </div>
+          <div class="why-feature animate">
+            <div class="why-feature-icon" style="background:#fffbeb;">🔒</div>
+            <div>
+              <h4>Fully Insured Clothes</h4>
+              <p>Every item is tracked and insured. We treat your clothes like they are our own.</p>
+            </div>
+          </div>
+          <div class="why-feature animate">
+            <div class="why-feature-icon" style="background:#f0fdf4;">📍</div>
+            <div>
+              <h4>Doorstep Service</h4>
+              <p>No need to step out. We come to you anywhere in Pune — pickup and delivery both.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED REVIEW HIGHLIGHT -->
+  <div class="review-highlight animate">
+    <div style="font-size:2.5rem;margin-bottom:16px;color:rgba(255,255,255,0.4);">"</div>
+    <blockquote>LaundryPro has been a complete lifesaver. My work shirts come back perfectly ironed every single time — I'll never go back to doing laundry myself.</blockquote>
+    <cite>— Rahul Kulkarni, Koregaon Park &nbsp;·&nbsp; ★★★★★</cite>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <section class="section section-alt">
+    <div class="max-w">
+      <div class="section-header animate">
+        <span class="section-tag">Customer Reviews</span>
+        <h2 class="section-title">What Pune Says</h2>
+        <p class="section-sub">Real reviews from our happy customers across Pune</p>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card animate" style="border-top:3px solid var(--blue-500);">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"LaundryPro has been a lifesaver! My work shirts come back perfectly ironed every time. The pickup and delivery service is incredibly convenient."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">RK</div>
+            <div>
+              <div class="author-name">Rahul Kulkarni</div>
+              <div class="author-area">Koregaon Park, Pune</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card animate" style="border-top:3px solid var(--teal-500);">
+          <div class="stars" style="color:#0d9488;">★★★★★</div>
+          <p class="testimonial-text">"My sarees and silk kurtas are always handled with such care. The dry cleaning is excellent and prices are very reasonable for Pune."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar" style="background:linear-gradient(135deg,#0d9488,#0f766e);">PS</div>
+            <div>
+              <div class="author-name">Priya Sharma</div>
+              <div class="author-area">Baner, Pune</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card animate" style="border-top:3px solid var(--amber-500);">
+          <div class="stars" style="color:#d97706;">★★★★★</div>
+          <p class="testimonial-text">"Been using LaundryPro for 6 months. Best service in Viman Nagar. The 24-hour turnaround is always on time. Highly recommended!"</p>
+          <div class="testimonial-author">
+            <div class="author-avatar" style="background:linear-gradient(135deg,#d97706,#b45309);">AM</div>
+            <div>
+              <div class="author-name">Aditya More</div>
+              <div class="author-area">Viman Nagar, Pune</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <div class="cta-banner">
+    <div class="max-w animate" style="position:relative;z-index:1;">
+      <span class="section-tag" style="background:rgba(45,212,191,0.2);color:#2dd4bf;border:1px solid rgba(45,212,191,0.3);margin-bottom:20px;display:inline-block;">Limited Offer</span>
+      <h2 style="font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);color:#fff;margin-bottom:16px;">Ready for Fresh Clothes?</h2>
+      <p style="color:rgba(255,255,255,0.7);margin-bottom:36px;font-size:1.05rem;">Book your first pickup today and get <strong style="color:#fbbf24;">₹50 off</strong> your order!</p>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+        <a href="book.html" style="display:inline-flex;align-items:center;gap:8px;background:#2dd4bf;color:#0c1a3a;padding:14px 32px;border-radius:50px;font-weight:800;text-decoration:none;font-size:0.95rem;transition:var(--transition);box-shadow:0 8px 30px rgba(45,212,191,0.4);">📦 Book Pickup Now</a>
+        <a href="contact.html" style="display:inline-flex;align-items:center;gap:8px;background:transparent;color:white;padding:14px 32px;border-radius:50px;font-weight:700;text-decoration:none;font-size:0.95rem;border:2px solid rgba(255,255,255,0.3);transition:var(--transition);">📞 Call Us</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="max-w">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand-name"><span><img src="logo.svg" alt="LaundryPro" style="width:38px;height:38px;border-radius:10px;"></span> LaundryPro</div>
+          <p>Pune's trusted doorstep laundry service. Fresh clothes delivered to your door — fast, clean and affordable.</p>
+          <div style="margin-top:20px;display:flex;gap:12px;">
+            <a href="https://wa.me/917887852991" target="_blank" style="display:flex;align-items:center;gap:6px;background:#25d366;color:white;padding:8px 16px;border-radius:50px;font-size:0.8rem;font-weight:700;text-decoration:none;">💬 WhatsApp</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Pages</h4>
+          <a href="index.html">Home</a>
+          <a href="services.html">Services</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="about.html">About Us</a>
+          <a href="faq.html">FAQ</a>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Actions</h4>
+          <a href="book.html">Book Pickup</a>
+          <a href="tracking.html">Track Order</a>
+          <a href="dashboard.html">My Orders</a>
+          <a href="contact.html">Contact Us</a>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <p>📍 Pune, Maharashtra</p>
+          <p>📞 +91 78878 52991</p>
+          <p>✉️ hello@laundrypro.in</p>
+          <p>⏰ Mon–Sat, 8am–8pm</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 LaundryPro. All rights reserved.</p>
+        <p>💻 Designed & Built by Digvijay Pawar</p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1afwdQ28-HpDhfOi8Iuh7cNFU4I-Q_44",
+      authDomain: "laundry-booking-system-1086d.firebaseapp.com",
+      projectId: "laundry-booking-system-1086d",
+      storageBucket: "laundry-booking-system-1086d.firebasestorage.app",
+      messagingSenderId: "200596469748",
+      appId: "1:200596469748:web:cd3f22f4791975b3d26ba1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, (user) => {
+      const profileEl  = document.getElementById('navProfile');
+      const loginEl    = document.getElementById('navLoginLink');
+      const avatarEl   = document.getElementById('navAvatar');
+      const nameEl     = document.getElementById('navName');
+
+      if (user) {
+        profileEl.style.display = 'block';
+        loginEl.style.display = 'none';
+        const displayName = user.displayName || user.email || 'User';
+        avatarEl.textContent = displayName.substring(0, 2).toUpperCase();
+        nameEl.textContent = displayName.split(' ')[0];
+      } else {
+        profileEl.style.display = 'none';
+        loginEl.style.display = 'flex';
+      }
+    });
+
+    document.getElementById('navLogoutBtn').addEventListener('click', async () => {
+      await signOut(auth);
+      window.location.reload();
+    });
+  </script>
+  <script>
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open');
+    });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.animate').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel - LaundryPro</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background:var(--gray-50); min-height:100vh; }
+.admin-header { background:var(--gray-900); padding:0 5%; height:68px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; }
+.admin-brand { display:flex; align-items:center; gap:10px; }
+.admin-brand span { font-size:1.1rem; font-weight:800; color:white; }
+.admin-badge { background:#ef4444; color:white; font-size:0.7rem; font-weight:700; padding:3px 10px; border-radius:50px; margin-left:8px; }
+.admin-user { display:flex; align-items:center; gap:12px; }
+.admin-user span { color:rgba(255,255,255,0.7); font-size:0.85rem; }
+.logout-btn { padding:7px 16px; border:1px solid rgba(255,255,255,0.2); border-radius:50px; background:transparent; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.8rem; font-weight:700; color:rgba(255,255,255,0.7); cursor:pointer; transition:var(--transition); }
+.logout-btn:hover { border-color:#fca5a5; color:#fca5a5; }
+.admin-main { max-width:1200px; margin:0 auto; padding:40px 5%; }
+.admin-title { margin-bottom:32px; }
+.admin-title h1 { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:800; color:var(--gray-900); margin-bottom:4px; }
+.admin-title p { color:var(--gray-500); font-size:0.875rem; }
+.admin-stats { display:grid; grid-template-columns:repeat(5,1fr); gap:16px; margin-bottom:32px; }
+.admin-stat { background:white; border-radius:var(--radius); padding:20px; border:1px solid var(--blue-100); text-align:center; }
+.admin-stat .num { font-size:1.6rem; font-weight:800; color:var(--gray-900); font-family:'Playfair Display',serif; }
+.admin-stat .lbl { font-size:0.75rem; color:var(--gray-500); margin-top:4px; font-weight:600; }
+.orders-table-wrap { background:white; border-radius:var(--radius); border:1px solid var(--blue-100); box-shadow:var(--shadow-sm); overflow:hidden; }
+.table-header { padding:20px 24px; border-bottom:1px solid var(--blue-100); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+.table-header h2 { font-size:1rem; font-weight:800; color:var(--gray-900); }
+.filter-group { display:flex; gap:8px; flex-wrap:wrap; }
+.filter-btn { padding:6px 14px; border-radius:50px; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.78rem; font-weight:700; border:2px solid var(--gray-200); background:white; color:var(--gray-600); cursor:pointer; transition:var(--transition); }
+.filter-btn.active, .filter-btn:hover { border-color:var(--blue-500); color:var(--blue-600); background:var(--blue-50); }
+.orders-table { width:100%; border-collapse:collapse; }
+.orders-table th { padding:12px 16px; text-align:left; font-size:0.75rem; font-weight:700; color:var(--gray-500); text-transform:uppercase; border-bottom:1px solid var(--blue-100); background:var(--gray-50); }
+.orders-table td { padding:14px 16px; font-size:0.875rem; color:var(--gray-700); border-bottom:1px solid var(--gray-100); }
+.orders-table tr:last-child td { border-bottom:none; }
+.orders-table tr:hover td { background:var(--blue-50); }
+.order-id-cell { font-family:monospace; font-size:0.78rem; color:var(--gray-400); max-width:100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.customer-name { font-weight:700; color:var(--gray-900); }
+.customer-phone { font-size:0.8rem; color:var(--gray-500); }
+.status-select { padding:6px 12px; border-radius:50px; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.78rem; font-weight:700; border:2px solid; cursor:pointer; outline:none; transition:var(--transition); }
+.save-btn { padding:6px 14px; border-radius:50px; background:var(--blue-600); color:white; border:none; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.78rem; font-weight:700; cursor:pointer; transition:var(--transition); }
+.save-btn:hover { background:var(--blue-700); }
+.save-btn.saved { background:#16a34a; }
+.loading-state { padding:48px; text-align:center; color:var(--gray-500); }
+.access-denied { min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; }
+.access-denied h2 { font-size:1.5rem; font-weight:800; color:#dc2626; margin-bottom:8px; }
+.access-denied p { color:var(--gray-500); margin-bottom:24px; }
+@media (max-width:1024px) { .admin-stats { grid-template-columns:repeat(3,1fr); } }
+@media (max-width:768px) { .admin-stats { grid-template-columns:repeat(2,1fr); } .orders-table-wrap { overflow-x:auto; } }
+</style>
+</head>
+<body>
+
+<div class="access-denied" id="accessDenied" style="display:none;">
+<div>
+<div style="font-size:4rem;margin-bottom:16px;">🚫</div>
+<h2>Access Denied</h2>
+<p>You do not have permission to access the admin panel.</p>
+<a href="index.html" class="btn-primary" style="display:inline-flex;">Go Home</a>
+</div>
+</div>
+
+<div id="adminPanel" style="display:none;">
+<header class="admin-header">
+<div class="admin-brand">
+<img src="logo.svg" style="width:28px;height:28px;border-radius:7px;vertical-align:middle;">
+<span>LaundryPro</span>
+<span class="admin-badge">ADMIN</span>
+</div>
+<div class="admin-user">
+<span id="adminEmail"></span>
+<button class="logout-btn" id="logoutBtn">Logout</button>
+</div>
+</header>
+<main class="admin-main">
+<div class="admin-title">
+<h1>Admin Dashboard</h1>
+<p>Manage all customer orders and update their status</p>
+</div>
+<div class="admin-stats">
+<div class="admin-stat"><div class="num" id="statTotal">0</div><div class="lbl">Total Orders</div></div>
+<div class="admin-stat"><div class="num" id="statReceived">0</div><div class="lbl">Received</div></div>
+<div class="admin-stat"><div class="num" id="statWashing">0</div><div class="lbl">In Progress</div></div>
+<div class="admin-stat"><div class="num" id="statReady">0</div><div class="lbl">Ready</div></div>
+<div class="admin-stat"><div class="num" id="statDelivered">0</div><div class="lbl">Delivered</div></div>
+</div>
+<div class="orders-table-wrap">
+<div class="table-header">
+<h2>All Orders</h2>
+<div class="filter-group">
+<button class="filter-btn active" onclick="filterOrders('all',this)">All</button>
+<button class="filter-btn" onclick="filterOrders('Received',this)">Received</button>
+<button class="filter-btn" onclick="filterOrders('Picked Up',this)">Picked Up</button>
+<button class="filter-btn" onclick="filterOrders('Washing',this)">Washing</button>
+<button class="filter-btn" onclick="filterOrders('Ready',this)">Ready</button>
+<button class="filter-btn" onclick="filterOrders('Delivered',this)">Delivered</button>
+</div>
+</div>
+<div id="tableContainer"><div class="loading-state">Loading orders...</div></div>
+</div>
+</main>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+var firebaseConfig = {
+apiKey: "AIzaSyD1afwdQ28-HpDhfOi8Iuh7cNFU4I-Q_44",
+authDomain: "laundry-booking-system-1086d.firebaseapp.com",
+projectId: "laundry-booking-system-1086d",
+storageBucket: "laundry-booking-system-1086d.firebasestorage.app",
+messagingSenderId: "200596469748",
+appId: "1:200596469748:web:cd3f22f4791975b3d26ba1"
+};
+var app = initializeApp(firebaseConfig);
+var auth = getAuth(app);
+var db = getFirestore(app);
+var ADMIN_EMAIL = "pawardigvijay2006@gmail.com";
+window.allOrders = [];
+onAuthStateChanged(auth, async function(user) {
+if (!user) { window.location.href = 'login.html'; return; }
+if (user.email !== ADMIN_EMAIL) { document.getElementById('accessDenied').style.display = 'flex'; return; }
+document.getElementById('adminPanel').style.display = 'block';
+document.getElementById('adminEmail').textContent = user.email;
+await loadOrders();
+});
+async function loadOrders() {
+try {
+var snapshot = await getDocs(collection(db, 'orders'));
+window.allOrders = [];
+snapshot.forEach(function(d) { window.allOrders.push({ id: d.id, ...d.data() }); });
+window.allOrders.sort(function(a,b) { return new Date(b.createdAt||0) - new Date(a.createdAt||0); });
+updateStats();
+renderTable(window.allOrders);
+} catch(err) {
+document.getElementById('tableContainer').innerHTML = '<div class="loading-state">Error loading orders.</div>';
+}
+}
+function updateStats() {
+document.getElementById('statTotal').textContent = window.allOrders.length;
+document.getElementById('statReceived').textContent = window.allOrders.filter(function(o){return o.status==='Received';}).length;
+document.getElementById('statWashing').textContent = window.allOrders.filter(function(o){return o.status==='Picked Up'||o.status==='Washing';}).length;
+document.getElementById('statReady').textContent = window.allOrders.filter(function(o){return o.status==='Ready';}).length;
+document.getElementById('statDelivered').textContent = window.allOrders.filter(function(o){return o.status==='Delivered';}).length;
+}
+function renderTable(orders) {
+var container = document.getElementById('tableContainer');
+if (orders.length === 0) { container.innerHTML = '<div class="loading-state">No orders found.</div>'; return; }
+var rows = orders.map(function(o) {
+return '<tr><td><div class="order-id-cell" title="'+o.id+'">'+o.id+'</div></td><td><div class="customer-name">'+(o.name||'-')+'</div><div class="customer-phone">'+( o.phone||'-')+'</div></td><td>'+(o.service||'Wash and Fold')+'</td><td style="font-size:0.8rem;max-width:140px;">'+(o.address||'Pune')+'</td><td style="font-size:0.8rem;">'+(o.date||'-')+'</td><td><select class="status-select" id="sel-'+o.id+'" onchange="updateSelectStyle(this)"><option '+(o.status==='Received'?'selected':'')+'>Received</option><option '+(o.status==='Picked Up'?'selected':'')+'>Picked Up</option><option '+(o.status==='Washing'?'selected':'')+'>Washing</option><option '+(o.status==='Ready'?'selected':'')+'>Ready</option><option '+(o.status==='Delivered'?'selected':'')+'>Delivered</option></select></td><td><button class="save-btn" id="btn-'+o.id+'" onclick="saveStatus(\''+o.id+'\')">Save</button></td></tr>';
+}).join('');
+container.innerHTML = '<table class="orders-table"><thead><tr><th>Order ID</th><th>Customer</th><th>Service</th><th>Address</th><th>Date</th><th>Status</th><th>Update</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+window.filterOrders = function(status, btn) {
+document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active');});
+btn.classList.add('active');
+var filtered = status === 'all' ? window.allOrders : window.allOrders.filter(function(o){return o.status===status;});
+renderTable(filtered);
+};
+window.updateSelectStyle = function(sel) {
+sel.style.borderColor = sel.value === 'Delivered' ? '#6ee7b7' : sel.value === 'Ready' ? '#bbf7d0' : sel.value === 'Washing' ? '#bae6fd' : sel.value === 'Picked Up' ? '#fde68a' : '#bfdbfe';
+sel.style.color = sel.value === 'Delivered' ? '#15803d' : sel.value === 'Ready' ? '#16a34a' : sel.value === 'Washing' ? '#0369a1' : sel.value === 'Picked Up' ? '#d97706' : '#2563eb';
+};
+window.saveStatus = async function(orderId) {
+var sel = document.getElementById('sel-'+orderId);
+var btn = document.getElementById('btn-'+orderId);
+var newStatus = sel.value;
+btn.textContent = 'Saving...'; btn.disabled = true;
+try {
+await updateDoc(doc(db,'orders',orderId), { status: newStatus });
+btn.textContent = 'Saved'; btn.classList.add('saved');
+var order = window.allOrders.find(function(o){return o.id===orderId;});
+if (order) order.status = newStatus;
+updateStats();
+setTimeout(function(){ btn.textContent='Save'; btn.classList.remove('saved'); btn.disabled=false; }, 2000);
+} catch(err) {
+btn.textContent = 'Error'; btn.disabled = false;
+}
+};
+document.getElementById('logoutBtn').addEventListener('click', async function() {
+await signOut(auth);
+window.location.href = 'login.html';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - LaundryPro</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── Hide body until auth check completes — prevents blink ── */
+body{
+  background:linear-gradient(145deg,#0f172a 0%,#1e3a8a 40%,#1d4ed8 100%);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  /* Start invisible — JS makes it visible after auth check */
+  opacity:0;
+  transition:opacity 0.18s ease;
+}
+body.ready{ opacity:1; }
+.auth-container{width:100%;max-width:460px;}
+.auth-brand{text-align:center;margin-bottom:32px;}
+.auth-brand a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;}
+.auth-brand span{font-size:1.5rem;font-weight:800;color:white;}
+.auth-card{background:white;border-radius:24px;padding:40px;box-shadow:0 25px 80px rgba(0,0,0,0.35);}
+.auth-card h2{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:800;color:var(--gray-900);margin-bottom:6px;}
+.auth-card .sub{font-size:0.875rem;color:var(--gray-500);margin-bottom:28px;}
+.g-btn{width:100%;padding:13px;border:2px solid var(--gray-200);border-radius:50px;background:white;display:flex;align-items:center;justify-content:center;gap:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:var(--gray-700);cursor:pointer;transition:var(--transition);margin-bottom:24px;}
+.g-btn:hover{border-color:var(--blue-300);transform:translateY(-1px);box-shadow:0 4px 16px rgba(37,99,235,0.1);}
+.g-btn:disabled{opacity:0.7;cursor:not-allowed;transform:none;}
+.divider{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--gray-200);}
+.divider span{font-size:0.78rem;color:var(--gray-400);font-weight:600;text-transform:uppercase;}
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:0.8rem;font-weight:700;color:var(--gray-700);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;}
+.fg input{width:100%;padding:13px 16px;border:2px solid var(--gray-200);border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;color:var(--gray-700);outline:none;transition:var(--transition);box-sizing:border-box;}
+.fg input:focus{border-color:var(--blue-500);box-shadow:0 0 0 4px rgba(59,130,246,0.1);}
+.pw{position:relative;}
+.pw input{padding-right:48px;}
+.eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;color:var(--gray-400);padding:4px;}
+.fr{display:flex;justify-content:flex-end;margin-top:6px;margin-bottom:20px;}
+.fr a{font-size:0.82rem;color:var(--blue-600);font-weight:600;text-decoration:none;}
+.sub-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--blue-600),var(--blue-700));color:white;border:none;border-radius:50px;font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:var(--transition);box-shadow:0 6px 20px rgba(37,99,235,0.35);}
+.sub-btn:hover{transform:translateY(-2px);}
+.sub-btn:disabled{opacity:0.7;cursor:not-allowed;transform:none;}
+.af{text-align:center;margin-top:20px;font-size:0.875rem;color:var(--gray-500);}
+.af a{color:var(--blue-600);font-weight:700;text-decoration:none;}
+.msg{display:none;border-radius:10px;padding:12px 16px;font-size:0.85rem;margin-bottom:16px;line-height:1.65;}
+.msg.show{display:block;}
+.msg.e{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;}
+.msg.s{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;}
+.msg.i{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;}
+.lbox{display:none;background:#fffbeb;border:2px solid #fde68a;border-radius:14px;padding:22px;margin-bottom:20px;}
+.lbox.show{display:block;}
+.lbox h4{font-weight:700;color:#78350f;font-size:0.95rem;margin-bottom:10px;}
+.lbox p{font-size:0.84rem;color:#92400e;line-height:1.65;margin-bottom:14px;}
+.lbox input{width:100%;padding:11px 14px;border:2px solid #fcd34d;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;outline:none;margin-bottom:10px;box-sizing:border-box;background:white;color:var(--gray-900);}
+.lbox input:focus{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,0.15);}
+.lbox .lbtn{width:100%;padding:12px;background:#f59e0b;color:white;border:none;border-radius:50px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:var(--transition);}
+.lbox .lbtn:hover{background:#d97706;}
+.lbox .lbtn:disabled{opacity:0.65;cursor:not-allowed;}
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center;padding:20px;}
+.mbg.show{display:flex;}
+.mbox{background:white;border-radius:20px;padding:36px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);}
+.mbox h3{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:800;color:var(--gray-900);margin-bottom:8px;}
+.mbox p{font-size:0.875rem;color:var(--gray-500);margin-bottom:20px;}
+.mbox input{width:100%;padding:13px 16px;border:2px solid var(--gray-200);border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;outline:none;margin-bottom:12px;box-sizing:border-box;}
+.mbox input:focus{border-color:var(--blue-500);}
+.mrow{display:flex;gap:12px;}
+.mcancel{flex:1;padding:12px;border:2px solid var(--gray-200);border-radius:50px;background:white;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:var(--gray-600);cursor:pointer;}
+.msend{flex:2;padding:12px;background:var(--blue-600);color:white;border:none;border-radius:50px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;}
+.msend:disabled{opacity:0.7;cursor:not-allowed;}
+#rmsg{font-size:0.82rem;padding:8px 12px;border-radius:8px;display:none;margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<!-- Forgot password modal -->
+<div class="mbg" id="fbg">
+  <div class="mbox">
+    <div style="font-size:2rem;margin-bottom:12px;">🔑</div>
+    <h3>Reset Password</h3>
+    <p>Enter your email and we'll send a reset link.</p>
+    <input type="email" id="remail" placeholder="you@example.com">
+    <div id="rmsg"></div>
+    <div class="mrow">
+      <button class="mcancel" id="rcancel">Cancel</button>
+      <button class="msend"   id="rsend">📧 Send Reset Link</button>
+    </div>
+  </div>
+</div>
+
+<div class="auth-container">
+  <div class="auth-brand">
+    <a href="index.html">
+      <img src="logo.svg" alt="" style="width:44px;height:44px;border-radius:12px;">
+      <span>LaundryPro</span>
+    </a>
+  </div>
+  <div class="auth-card">
+    <h2>Welcome back!</h2>
+    <p class="sub">Login to manage your laundry orders</p>
+
+    <button class="g-btn" id="gbtn">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Google
+    </button>
+
+    <div class="divider"><span>or login with email</span></div>
+
+    <div class="msg e" id="merr"></div>
+    <div class="msg s" id="mok"></div>
+    <div class="msg i" id="minfo"></div>
+
+    <div class="lbox" id="lbox">
+      <h4>🔗 Your account has no password yet</h4>
+      <p>
+        This email was registered using <strong>Google Sign-In</strong>, so no password is stored.<br><br>
+        <strong>Option A</strong> — Click <strong>Continue with Google</strong> above (easiest).<br>
+        <strong>Option B</strong> — Enter a new password below. We'll verify with Google once, then link both methods so you can login either way forever.
+      </p>
+      <input type="password" id="lpwd" placeholder="Choose a new password (min 6 chars)">
+      <button class="lbtn" id="lbtn">🔗 Verify with Google &amp; Set Password</button>
+    </div>
+
+    <form id="lform" novalidate>
+      <div class="fg">
+        <label>Email Address</label>
+        <input type="email" id="femail" placeholder="you@example.com" autocomplete="email" required>
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <div class="pw">
+          <input type="password" id="fpwd" placeholder="Enter your password" autocomplete="current-password" required>
+          <button type="button" class="eye" id="eye">👁️</button>
+        </div>
+      </div>
+      <div class="fr"><a href="#" id="fl">Forgot password?</a></div>
+      <button type="submit" class="sub-btn" id="lbtn2">🔐 Login to My Account</button>
+    </form>
+
+    <div class="af" style="margin-top:20px;">Don't have an account? <a href="register.html">Sign up free</a></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider, signInWithPopup,
+  linkWithCredential, EmailAuthProvider,
+  sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey:"AIzaSyD1afwdQ28-HpDhfOi8Iuh7cNFU4I-Q_44",
+  authDomain:"laundry-booking-system-1086d.firebaseapp.com",
+  projectId:"laundry-booking-system-1086d",
+  storageBucket:"laundry-booking-system-1086d.firebasestorage.app",
+  messagingSenderId:"200596469748",
+  appId:"1:200596469748:web:cd3f22f4791975b3d26ba1"
+});
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+/* ── AUTH STATE CHECK ─────────────────────────────────────────────────────
+   FIX: body starts at opacity:0.
+   - If user IS logged in  → redirect silently (no flash of login page)
+   - If user is NOT logged in → show the login page (fade in)
+   This completely eliminates the login-page blink.
+─────────────────────────────────────────────────────────────────────────── */
+onAuthStateChanged(auth, u => {
+  if (u) {
+    // Already logged in — redirect without ever showing login page
+    const rd = sessionStorage.getItem("redirectAfterLogin") || "dashboard.html";
+    sessionStorage.removeItem("redirectAfterLogin");
+    location.href = rd;
+    // body stays hidden during redirect — no blink
+  } else {
+    // Not logged in — reveal the login page
+    document.body.classList.add("ready");
+  }
+});
+
+/* ── Helpers ── */
+let pendingEmail = "";
+const g  = id => document.getElementById(id);
+const cl = ()  => ["merr","mok","minfo"].forEach(id => { g(id).classList.remove("show"); g(id).innerHTML = ""; });
+const se = h   => { cl(); g("merr").innerHTML = h;  g("merr").classList.add("show"); };
+const ss = h   => { cl(); g("mok").innerHTML  = h;  g("mok").classList.add("show"); };
+const si = h   => { cl(); g("minfo").innerHTML = h; g("minfo").classList.add("show"); };
+const rb = ()  => { g("lbtn2").textContent = "🔐 Login to My Account"; g("lbtn2").disabled = false; };
+
+const GSVG = `<svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg> Continue with Google`;
+
+function redirect() {
+  const rd = sessionStorage.getItem("redirectAfterLogin") || "dashboard.html";
+  sessionStorage.removeItem("redirectAfterLogin");
+  location.href = rd;
+}
+
+async function saveUser(u) {
+  try {
+    await setDoc(doc(db, "users", u.uid), {
+      email: u.email, name: u.displayName || "", updatedAt: new Date().toISOString()
+    }, { merge: true });
+  } catch(e) { console.warn("Firestore saveUser:", e); }
+}
+
+/* ── EMAIL LOGIN ── */
+g("lform").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  cl(); g("lbox").classList.remove("show");
+
+  const email = g("femail").value.trim().toLowerCase();
+  const pwd   = g("fpwd").value;
+  if (!email)       { se("Please enter your email address."); return; }
+  if (pwd.length < 6) { se("Password must be at least 6 characters."); return; }
+
+  g("lbtn2").textContent = "Logging in…"; g("lbtn2").disabled = true;
+
+  try {
+    await signInWithEmailAndPassword(auth, email, pwd);
+    ss("Login successful! Redirecting…");
+    setTimeout(redirect, 600);
+
+  } catch(e) {
+    console.log("email-login error:", e.code);
+
+    if (e.code === "auth/invalid-credential" || e.code === "auth/wrong-password") {
+      pendingEmail = email;
+      si(
+        `The email <strong>${email}</strong> exists but the password is wrong — or ` +
+        `this account was registered with Google and has <strong>no password yet</strong>.<br><br>` +
+        `• Use <strong>Continue with Google</strong> above to log in instantly.<br>` +
+        `• Or set a password below to enable both login methods.`
+      );
+      g("lbox").classList.add("show");
+      rb(); return;
+    }
+
+    const m = {
+      "auth/user-not-found":        `No account with this email. <a href="register.html" style="color:#dc2626;font-weight:700;">Register →</a>`,
+      "auth/invalid-email":         "Please enter a valid email address.",
+      "auth/too-many-requests":     "Too many attempts. Please wait a few minutes.",
+      "auth/user-disabled":         "This account has been disabled. Contact support.",
+      "auth/network-request-failed":"No internet connection."
+    };
+    se(m[e.code] || `Login failed (${e.code}). Please try again.`);
+    rb();
+  }
+});
+
+/* ── LINK PASSWORD for Google-only accounts ── */
+g("lbtn").addEventListener("click", async () => {
+  const newPwd = g("lpwd").value;
+  if (newPwd.length < 6) { se("Password must be at least 6 characters."); return; }
+
+  const btn = g("lbtn");
+  btn.textContent = "Opening Google to verify…"; btn.disabled = true;
+  cl();
+
+  try {
+    const prov = new GoogleAuthProvider();
+    prov.setCustomParameters({ prompt:"select_account", login_hint:pendingEmail });
+    const gRes  = await signInWithPopup(auth, prov);
+    const eCred = EmailAuthProvider.credential(pendingEmail, newPwd);
+    await linkWithCredential(gRes.user, eCred);
+    await saveUser(gRes.user);
+
+    g("lbox").classList.remove("show");
+    ss("✅ Password linked! You can now login with <strong>email+password OR Google</strong>. Redirecting…");
+    setTimeout(redirect, 1800);
+
+  } catch(e) {
+    console.log("link error:", e.code);
+
+    if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") {
+      si("Google verification cancelled. Please try again.");
+
+    } else if (e.code === "auth/provider-already-linked") {
+      try {
+        await signInWithEmailAndPassword(auth, pendingEmail, newPwd);
+        redirect();
+      } catch(e2) { se("Incorrect password. Use Forgot Password to reset it."); }
+
+    } else if (e.code === "auth/email-already-in-use") {
+      try {
+        await signInWithEmailAndPassword(auth, pendingEmail, newPwd);
+        redirect();
+      } catch(e2) { se("Incorrect password for this account."); }
+
+    } else if (e.code === "auth/credential-already-in-use") {
+      se("This credential is already used by another account.");
+    } else {
+      se(`Could not link (${e.code}). Please try again.`);
+    }
+
+    btn.textContent = "🔗 Verify with Google & Set Password"; btn.disabled = false;
+  }
+});
+
+/* ── GOOGLE LOGIN ── */
+g("gbtn").addEventListener("click", async () => {
+  cl(); g("lbox").classList.remove("show");
+  g("gbtn").textContent = "Signing in…"; g("gbtn").disabled = true;
+  try {
+    const prov = new GoogleAuthProvider();
+    prov.setCustomParameters({ prompt:"select_account" });
+    const c = await signInWithPopup(auth, prov);
+    await saveUser(c.user);
+    redirect();
+  } catch(e) {
+    if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request")
+      se(`Google sign-in failed (${e.code}).`);
+    g("gbtn").innerHTML = GSVG; g("gbtn").disabled = false;
+  }
+});
+
+/* ── SHOW/HIDE PASSWORD ── */
+g("eye").addEventListener("click", () => {
+  const i = g("fpwd");
+  i.type = i.type === "password" ? "text" : "password";
+  g("eye").textContent = i.type === "password" ? "👁️" : "🙈";
+});
+
+/* ── FORGOT PASSWORD ── */
+g("fl").addEventListener("click", e => {
+  e.preventDefault();
+  g("remail").value = g("femail").value.trim();
+  g("rmsg").style.display = "none";
+  g("fbg").classList.add("show");
+});
+g("rcancel").addEventListener("click", () => g("fbg").classList.remove("show"));
+g("fbg").addEventListener("click", e => { if (e.target === g("fbg")) g("fbg").classList.remove("show"); });
+
+g("rsend").addEventListener("click", async () => {
+  const em  = g("remail").value.trim();
+  const rm  = g("rmsg");
+  const ok  = "display:block;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;border-radius:8px;padding:8px 12px;font-size:0.82rem;margin-bottom:8px;";
+  const er  = "display:block;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:8px;padding:8px 12px;font-size:0.82rem;margin-bottom:8px;";
+  if (!em) { rm.style.cssText = er; rm.textContent = "Please enter your email."; return; }
+  g("rsend").textContent = "Sending…"; g("rsend").disabled = true;
+  try {
+    await sendPasswordResetEmail(auth, em);
+    rm.style.cssText = ok; rm.textContent = "Reset link sent! Check inbox and spam.";
+    setTimeout(() => {
+      g("fbg").classList.remove("show");
+      ss(`Reset email sent to ${em}. Check your inbox!`);
+      g("rsend").textContent = "📧 Send Reset Link"; g("rsend").disabled = false;
+    }, 2500);
+  } catch(e) {
+    rm.style.cssText = er;
+    rm.textContent = e.code === "auth/user-not-found" ? "No account with this email." : "Failed to send. Try again.";
+    g("rsend").textContent = "📧 Send Reset Link"; g("rsend").disabled = false;
+  }
+});
+</script>
+</body>
+</html>

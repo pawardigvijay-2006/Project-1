@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auth Diagnostics – LaundryPro</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; padding: 40px 20px; }
+  .container { max-width: 600px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; font-weight: 800; color: #60a5fa; margin-bottom: 6px; }
+  .subtitle { font-size: 0.85rem; color: #94a3b8; margin-bottom: 32px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 24px; margin-bottom: 20px; }
+  .card h2 { font-size: 0.9rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+  label { display: block; font-size: 0.8rem; font-weight: 600; color: #94a3b8; margin-bottom: 6px; margin-top: 14px; }
+  input { width: 100%; padding: 12px 14px; background: #0f172a; border: 2px solid #334155; border-radius: 10px; color: #e2e8f0; font-family: inherit; font-size: 0.9rem; outline: none; transition: border-color 0.2s; }
+  input:focus { border-color: #3b82f6; }
+  button { width: 100%; padding: 13px; margin-top: 16px; background: #2563eb; color: white; border: none; border-radius: 50px; font-family: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+  button:hover { background: #1d4ed8; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .google-btn { background: white; color: #1f2937; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .google-btn:hover { background: #f9fafb; }
+  .log { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin-top: 16px; font-family: monospace; font-size: 0.8rem; line-height: 1.8; min-height: 60px; }
+  .log-line { display: flex; gap: 10px; margin-bottom: 4px; align-items: flex-start; }
+  .log-line .time { color: #475569; flex-shrink: 0; }
+  .log-line .msg { flex: 1; }
+  .ok   { color: #4ade80; }
+  .err  { color: #f87171; }
+  .info { color: #60a5fa; }
+  .warn { color: #fbbf24; }
+  .divider { border: none; border-top: 1px solid #334155; margin: 20px 0; }
+  .fix-box { background: #14532d; border: 1px solid #166534; border-radius: 12px; padding: 20px; margin-top: 0; }
+  .fix-box h3 { font-size: 0.9rem; font-weight: 700; color: #4ade80; margin-bottom: 12px; }
+  .fix-box ol { padding-left: 18px; font-size: 0.85rem; color: #86efac; line-height: 2; }
+  .fix-box code { background: #052e16; padding: 2px 7px; border-radius: 4px; font-family: monospace; font-size: 0.82rem; }
+  .current-url { background: #172554; border: 1px solid #1e40af; border-radius: 8px; padding: 10px 14px; font-family: monospace; font-size: 0.82rem; color: #93c5fd; margin-bottom: 16px; word-break: break-all; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🔍 LaundryPro – Auth Diagnostics</h1>
+  <p class="subtitle">This tool finds exactly why login is failing. Delete this file after fixing.</p>
+
+  <!-- Current URL info -->
+  <div class="card">
+    <h2>📍 Your Current Domain</h2>
+    <p style="font-size:0.82rem;color:#94a3b8;margin-bottom:10px;">This domain MUST be whitelisted in Firebase Console → Authentication → Settings → Authorized domains</p>
+    <div class="current-url" id="currentUrl">Detecting...</div>
+    <div id="domainFix" class="fix-box" style="display:none;">
+      <h3>⚡ Fix This First — Add Your Domain</h3>
+      <ol>
+        <li>Go to <strong>Firebase Console</strong> → your project</li>
+        <li>Click <strong>Authentication</strong> → <strong>Settings</strong> tab</li>
+        <li>Under <strong>Authorized domains</strong>, click <strong>Add domain</strong></li>
+        <li>Add: <code id="domainToAdd"></code></li>
+        <li>Click <strong>Save</strong> — try logging in again</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Test email login -->
+  <div class="card">
+    <h2>🔐 Test Email / Password Login</h2>
+    <label>Email</label>
+    <input type="email" id="testEmail" placeholder="your-registered@email.com" autocomplete="email">
+    <label>Password</label>
+    <input type="password" id="testPass" placeholder="your password" autocomplete="current-password">
+    <button id="testLoginBtn" onclick="testEmailLogin()">Test Login</button>
+    <div class="log" id="emailLog"><div class="log-line"><span class="info msg">Ready — enter credentials and click Test Login</span></div></div>
+  </div>
+
+  <!-- Test Google login -->
+  <div class="card">
+    <h2>🌐 Test Google Login</h2>
+    <button class="google-btn" id="googleTestBtn" onclick="testGoogleLogin()">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Test Google Sign-In
+    </button>
+    <div class="log" id="googleLog"><div class="log-line"><span class="info msg">Ready — click Test Google Sign-In</span></div></div>
+  </div>
+
+  <!-- Firebase Auth providers check -->
+  <div class="card">
+    <h2>✅ Firebase Console Checklist</h2>
+    <div style="font-size:0.85rem;line-height:2;color:#94a3b8;">
+      Open <strong style="color:#60a5fa;">console.firebase.google.com</strong> → your project → <strong style="color:#60a5fa;">Authentication</strong>
+      <br><br>
+      <strong style="color:#e2e8f0;">Sign-in method tab — must be ENABLED:</strong><br>
+      ☐ &nbsp;<strong>Email/Password</strong> → must be toggled ON<br>
+      ☐ &nbsp;<strong>Google</strong> → must be toggled ON (add support email)<br><br>
+      <strong style="color:#e2e8f0;">Settings tab → Authorized domains — must include:</strong><br>
+      ☐ &nbsp;<code style="background:#0f172a;padding:2px 6px;border-radius:4px;color:#93c5fd;">localhost</code> (for local testing)<br>
+      ☐ &nbsp;<code style="background:#0f172a;padding:2px 6px;border-radius:4px;color:#93c5fd;">your-project.web.app</code><br>
+      ☐ &nbsp;<code style="background:#0f172a;padding:2px 6px;border-radius:4px;color:#93c5fd;">your-project.firebaseapp.com</code><br>
+      ☐ &nbsp;<code style="background:#0f172a;padding:2px 6px;border-radius:4px;color:#93c5fd;">laundrypro.in</code> (if using custom domain)<br><br>
+      <strong style="color:#e2e8f0;">Users tab:</strong><br>
+      ☐ &nbsp;Find your email — it should be listed there<br>
+      ☐ &nbsp;Make sure it says <strong>Enabled</strong> (not Disabled)
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD1afwdQ28-HpDhfOi8Iuh7cNFU4I-Q_44",
+  authDomain: "laundry-booking-system-1086d.firebaseapp.com",
+  projectId: "laundry-booking-system-1086d",
+  storageBucket: "laundry-booking-system-1086d.firebasestorage.app",
+  messagingSenderId: "200596469748",
+  appId: "1:200596469748:web:cd3f22f4791975b3d26ba1"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// Show current domain
+const domain = window.location.hostname;
+const port = window.location.port;
+const fullDomain = port && port !== '80' && port !== '443' ? domain + ':' + port : domain;
+document.getElementById('currentUrl').textContent = window.location.origin + ' (domain: ' + domain + ')';
+
+// Show domain fix box if not localhost
+if (domain !== 'localhost' && domain !== '127.0.0.1') {
+  document.getElementById('domainFix').style.display = 'block';
+  document.getElementById('domainToAdd').textContent = domain;
+}
+
+function addLog(logId, msg, type) {
+  const log = document.getElementById(logId);
+  const now = new Date().toLocaleTimeString();
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.innerHTML = '<span class="time">' + now + '</span><span class="msg ' + type + '">' + msg + '</span>';
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+// Check if already logged in
+onAuthStateChanged(auth, function(user) {
+  if (user) {
+    addLog('emailLog', '✅ Already signed in as: ' + user.email + ' (uid: ' + user.uid + ')', 'ok');
+    addLog('googleLog', '✅ Already signed in as: ' + user.email, 'ok');
+  }
+});
+
+window.testEmailLogin = async function() {
+  const email = document.getElementById('testEmail').value.trim();
+  const pass = document.getElementById('passwordInput') ? document.getElementById('passwordInput').value : document.getElementById('testPass').value;
+  const passVal = document.getElementById('testPass').value;
+  const btn = document.getElementById('testLoginBtn');
+
+  if (!email || !passVal) {
+    addLog('emailLog', '⚠️ Please fill in both email and password', 'warn');
+    return;
+  }
+
+  addLog('emailLog', '⏳ Attempting login with: ' + email, 'info');
+  btn.textContent = 'Testing...';
+  btn.disabled = true;
+
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, passVal);
+    addLog('emailLog', '✅ SUCCESS! Logged in as: ' + cred.user.email, 'ok');
+    addLog('emailLog', '✅ UID: ' + cred.user.uid, 'ok');
+    addLog('emailLog', '✅ Email verified: ' + cred.user.emailVerified, 'ok');
+    addLog('emailLog', '✅ Provider: ' + cred.user.providerData.map(p => p.providerId).join(', '), 'ok');
+    addLog('emailLog', '👉 Login works! Go back to login.html', 'ok');
+  } catch (err) {
+    addLog('emailLog', '❌ Error code: ' + err.code, 'err');
+    addLog('emailLog', '❌ Error message: ' + err.message, 'err');
+
+    // Specific diagnosis
+    if (err.code === 'auth/invalid-credential') {
+      addLog('emailLog', '⚠️ DIAGNOSIS: auth/invalid-credential means one of:', 'warn');
+      addLog('emailLog', '  1. Wrong password (most common)', 'warn');
+      addLog('emailLog', '  2. Email registered via Google — try Google login instead', 'warn');
+      addLog('emailLog', '  3. Your domain is not in Authorized Domains (see checklist above)', 'warn');
+      addLog('emailLog', '  4. Email/Password sign-in is disabled in Firebase Console', 'warn');
+    } else if (err.code === 'auth/user-not-found') {
+      addLog('emailLog', '⚠️ DIAGNOSIS: No account with this email. Check spelling or register first.', 'warn');
+    } else if (err.code === 'auth/wrong-password') {
+      addLog('emailLog', '⚠️ DIAGNOSIS: Password is wrong. Use Forgot Password to reset it.', 'warn');
+    } else if (err.code === 'auth/network-request-failed') {
+      addLog('emailLog', '⚠️ DIAGNOSIS: No internet / Firebase blocked. Check your connection.', 'warn');
+    } else if (err.code === 'auth/configuration-not-found') {
+      addLog('emailLog', '⚠️ DIAGNOSIS: Firebase project config is wrong or Email/Password is not enabled.', 'warn');
+    }
+  }
+
+  btn.textContent = 'Test Login';
+  btn.disabled = false;
+};
+
+window.testGoogleLogin = async function() {
+  const btn = document.getElementById('googleTestBtn');
+  addLog('googleLog', '⏳ Opening Google sign-in popup...', 'info');
+  btn.disabled = true;
+
+  try {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const cred = await signInWithPopup(auth, provider);
+    addLog('googleLog', '✅ SUCCESS! Signed in as: ' + cred.user.email, 'ok');
+    addLog('googleLog', '✅ UID: ' + cred.user.uid, 'ok');
+    addLog('googleLog', '✅ Display name: ' + cred.user.displayName, 'ok');
+    addLog('googleLog', '👉 Google login works!', 'ok');
+  } catch (err) {
+    addLog('googleLog', '❌ Error code: ' + err.code, 'err');
+    addLog('googleLog', '❌ Error message: ' + err.message, 'err');
+
+    if (err.code === 'auth/popup-blocked') {
+      addLog('googleLog', '⚠️ DIAGNOSIS: Browser blocked the popup. Allow popups for this site.', 'warn');
+    } else if (err.code === 'auth/popup-closed-by-user') {
+      addLog('googleLog', 'ℹ️ You closed the popup. Try again.', 'info');
+    } else if (err.code === 'auth/unauthorized-domain') {
+      addLog('googleLog', '⚠️ DIAGNOSIS: Your domain "' + domain + '" is NOT in Authorized Domains!', 'err');
+      addLog('googleLog', '⚠️ Go to Firebase Console → Auth → Settings → Authorized domains → Add domain', 'warn');
+    } else if (err.code === 'auth/operation-not-allowed') {
+      addLog('googleLog', '⚠️ DIAGNOSIS: Google sign-in is DISABLED in Firebase Console.', 'err');
+      addLog('googleLog', '⚠️ Go to Firebase Console → Auth → Sign-in method → Google → Enable', 'warn');
+    }
+  }
+
+  btn.disabled = false;
+};
+</script>
+</body>
+</html>

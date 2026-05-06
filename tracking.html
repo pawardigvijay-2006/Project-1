@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Order - LaundryPro Pune</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar">
+<a href="index.html" class="navbar-brand"><img src="logo.svg" alt="LaundryPro" style="width:38px;height:38px;border-radius:10px;"><span>LaundryPro</span></a>
+<div class="nav-links">
+<a href="index.html">Home</a>
+<a href="services.html">Services</a>
+<a href="pricing.html">Pricing</a>
+<a href="about.html">About</a>
+<a href="faq.html">FAQ</a>
+<a href="tracking.html" class="active">Track Order</a>
+<a href="contact.html">Contact</a>
+<a href="dashboard.html">My Orders</a>
+<a href="book.html" class="nav-cta">Book Pickup</a>
+</div>
+<button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+<a href="index.html">Home</a>
+<a href="services.html">Services</a>
+<a href="pricing.html">Pricing</a>
+<a href="about.html">About</a>
+<a href="faq.html">FAQ</a>
+<a href="tracking.html">Track Order</a>
+<a href="contact.html">Contact</a>
+<a href="dashboard.html">My Orders</a>
+<a href="book.html" class="nav-cta">Book Pickup</a>
+</div>
+
+<section class="section page-top" style="min-height:80vh;display:flex;align-items:center;">
+<div class="max-w" style="width:100%;">
+<div class="tracking-wrapper">
+<div class="tracking-card animate">
+<div class="tracking-icon">📦</div>
+<h2>Track Your Order</h2>
+<p>Enter your Order ID to get live status updates on your laundry</p>
+<div class="tracking-input-group">
+<input id="orderIdInput" placeholder="Enter Order ID" type="text">
+<button id="trackBtn">Track</button>
+</div>
+<p style="font-size:0.8rem;color:var(--gray-400);margin-bottom:0;">Your Order ID was sent via WhatsApp after booking</p>
+<div class="order-result" id="orderResult">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+<div>
+<p style="font-size:0.75rem;color:var(--gray-500);font-weight:700;text-transform:uppercase;">Order ID</p>
+<p style="font-weight:700;color:var(--gray-900);font-size:1rem;" id="resultOrderId"></p>
+</div>
+<div>
+<p style="font-size:0.75rem;color:var(--gray-500);font-weight:700;text-transform:uppercase;">Service</p>
+<p style="font-weight:700;color:var(--gray-900);font-size:1rem;" id="resultService"></p>
+</div>
+<div>
+<p style="font-size:0.75rem;color:var(--gray-500);font-weight:700;text-transform:uppercase;">Status</p>
+<p style="font-weight:700;color:#16a34a;font-size:1rem;" id="resultStatus"></p>
+</div>
+</div>
+<div class="order-status-bar" id="statusBar">
+<div class="status-step"><div class="status-dot" id="s1">1</div><div class="status-label">Received</div></div>
+<div class="status-step"><div class="status-dot" id="s2">2</div><div class="status-label">Picked Up</div></div>
+<div class="status-step"><div class="status-dot" id="s3">3</div><div class="status-label">Washing</div></div>
+<div class="status-step"><div class="status-dot" id="s4">4</div><div class="status-label">Ready</div></div>
+<div class="status-step"><div class="status-dot" id="s5">5</div><div class="status-label">Delivered</div></div>
+</div>
+</div>
+<div id="notFoundMsg" style="display:none;margin-top:20px;background:#fef2f2;border:1px solid #fecaca;border-radius:var(--radius);padding:20px;text-align:center;">
+<p style="font-size:1.5rem;margin-bottom:8px;">😕</p>
+<p style="font-weight:700;color:#dc2626;margin-bottom:4px;">Order Not Found</p>
+<p style="font-size:0.85rem;color:#ef4444;">Please check your Order ID or <a href="contact.html" style="color:#dc2626;font-weight:700;">contact us</a>.</p>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:32px;" class="animate">
+<div style="background:white;border-radius:var(--radius);padding:24px;text-align:center;border:1px solid var(--blue-100);box-shadow:var(--shadow-sm);">
+<div style="font-size:2rem;margin-bottom:8px;">📱</div>
+<h4 style="font-weight:700;color:var(--gray-900);margin-bottom:4px;font-size:0.9rem;">WhatsApp Updates</h4>
+<p style="font-size:0.8rem;color:var(--gray-500);">Get live updates on WhatsApp</p>
+</div>
+<div style="background:white;border-radius:var(--radius);padding:24px;text-align:center;border:1px solid var(--blue-100);box-shadow:var(--shadow-sm);">
+<div style="font-size:2rem;margin-bottom:8px;">⏱️</div>
+<h4 style="font-weight:700;color:var(--gray-900);margin-bottom:4px;font-size:0.9rem;">24hr Turnaround</h4>
+<p style="font-size:0.8rem;color:var(--gray-500);">Most orders done within 24 hours</p>
+</div>
+<div style="background:white;border-radius:var(--radius);padding:24px;text-align:center;border:1px solid var(--blue-100);box-shadow:var(--shadow-sm);">
+<div style="font-size:2rem;margin-bottom:8px;">📞</div>
+<h4 style="font-weight:700;color:var(--gray-900);margin-bottom:4px;font-size:0.9rem;">Need Help?</h4>
+<p style="font-size:0.8rem;color:var(--gray-500);"><a href="contact.html" style="color:var(--blue-600);font-weight:700;">Contact us</a> anytime</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<footer>
+<div class="max-w">
+<div class="footer-grid">
+<div class="footer-brand"><div class="brand-name"><img src="logo.svg" style="width:28px;height:28px;border-radius:6px;vertical-align:middle;margin-right:8px;">LaundryPro</div><p>Pune's trusted doorstep laundry service.</p></div>
+<div class="footer-col"><h4>Pages</h4><a href="index.html">Home</a><a href="services.html">Services</a><a href="pricing.html">Pricing</a><a href="about.html">About</a></div>
+<div class="footer-col"><h4>Quick Actions</h4><a href="book.html">Book Pickup</a><a href="tracking.html">Track Order</a><a href="contact.html">Contact</a></div>
+<div class="footer-col"><h4>Contact</h4><p>📍 Pune, Maharashtra</p><p>📞 +91 78878 52991</p><p>✉️ hello@laundrypro.in</p></div>
+</div>
+<div class="footer-bottom">
+<p>© 2026 LaundryPro. All rights reserved.</p>
+<p>💻 Designed and Built by Digvijay Pawar</p>
+</div>
+</div>
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+var firebaseConfig = {
+apiKey: "AIzaSyD1afwdQ28-HpDhfOi8Iuh7cNFU4I-Q_44",
+authDomain: "laundry-booking-system-1086d.firebaseapp.com",
+projectId: "laundry-booking-system-1086d",
+storageBucket: "laundry-booking-system-1086d.firebasestorage.app",
+messagingSenderId: "200596469748",
+appId: "1:200596469748:web:cd3f22f4791975b3d26ba1"
+};
+var app = initializeApp(firebaseConfig);
+var db = getFirestore(app);
+var statusMap = { "Received": 1, "Picked Up": 2, "Washing": 3, "Ready": 4, "Delivered": 5 };
+document.getElementById('trackBtn').addEventListener('click', async function() {
+var orderId = document.getElementById('orderIdInput').value.trim();
+var resultDiv = document.getElementById('orderResult');
+var notFoundDiv = document.getElementById('notFoundMsg');
+resultDiv.classList.remove('show');
+notFoundDiv.style.display = 'none';
+if (!orderId) return;
+var btn = document.getElementById('trackBtn');
+btn.textContent = 'Tracking...';
+btn.disabled = true;
+try {
+var snapshot = await getDocs(collection(db, "orders"));
+var found = null;
+snapshot.forEach(function(doc) {
+var d = doc.data();
+if (doc.id === orderId || d.orderId === orderId) found = { id: doc.id, ...d };
+});
+if (found) {
+document.getElementById('resultOrderId').textContent = found.id;
+document.getElementById('resultService').textContent = found.service || 'Wash and Fold';
+document.getElementById('resultStatus').textContent = found.status || 'Received';
+var level = statusMap[found.status] || 1;
+[1,2,3,4,5].forEach(function(i) {
+var dot = document.getElementById('s' + i);
+dot.className = 'status-dot';
+if (i < level) { dot.classList.add('done'); dot.textContent = 'v'; }
+else if (i === level) { dot.classList.add('active'); dot.textContent = i; }
+else dot.textContent = i;
+});
+resultDiv.classList.add('show');
+} else {
+notFoundDiv.style.display = 'block';
+}
+} catch(err) {
+notFoundDiv.style.display = 'block';
+}
+btn.textContent = 'Track';
+btn.disabled = false;
+});
+document.getElementById('orderIdInput').addEventListener('keydown', function(e) {
+if (e.key === 'Enter') document.getElementById('trackBtn').click();
+});
+</script>
+<script>
+var hamburger = document.getElementById('hamburger');
+var mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', function() {
+hamburger.classList.toggle('open');
+mobileMenu.classList.toggle('open');
+});
+var observer = new IntersectionObserver(function(entries) {
+entries.forEach(function(e) { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.animate').forEach(function(el) { observer.observe(el); });
+</script>
+</body>
+</html>
